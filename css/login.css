@@ -1,0 +1,146 @@
+:root{--red:#c92330;--orange:#f58220;--ink:#282630;--muted:#7b7782}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;font-family:'Be Vietnam Pro','Segoe UI',Tahoma,sans-serif;color:var(--ink);background:#f5f1ee;display:grid;place-items:center;padding:36px 24px;background-image:radial-gradient(ellipse at 8% 15%,#ffdcca88,transparent 44%),radial-gradient(ellipse at 90% 90%,#f3c9cf66,transparent 42%)}
+button,input{font:inherit}button{touch-action:manipulation}
+.shell{width:min(1060px,100%);display:grid;grid-template-columns:1.05fr 1fr;background:#fff;border:1px solid #fff;border-radius:30px;overflow:hidden;box-shadow:0 30px 80px #632c3614,0 5px 16px #632c3608;animation:enter .7s ease both}
+.brand-panel{position:relative;isolation:isolate;overflow:hidden;padding:40px 42px;color:#fff;background:radial-gradient(ellipse at 90% 85%,#f5822070,transparent 60%),linear-gradient(145deg,#801a30,#b82132 55%,#d44230);display:flex;flex-direction:column;min-height:650px}
+.brand-panel:before{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(transparent,#000)}
+.brand-panel:after{content:'';position:absolute;z-index:-1;width:400px;height:400px;right:-235px;top:-130px;border:65px solid #ffffff06;border-radius:50%}
+.brand-top{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;font-weight:700}
+.brand-symbol{display:grid;place-items:center;width:38px;height:38px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff0d}
+svg{flex-shrink:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:1.1px;color:#ffe0c4;margin:42px 0 15px}
+.eyebrow:before{content:'';width:20px;height:2px;background:#ffb77e}
+.brand-panel h1{font-size:43px;line-height:1.18;letter-spacing:-1.8px;margin:0;font-weight:700}
+.brand-panel h1 span{color:#ffc193}
+.brand-description{max-width:340px;color:#f9dce0;font-size:14px;line-height:1.75;margin:18px 0 0}
+.illustration{height:220px;position:relative;margin:10px 0 8px;display:grid;place-items:center}
+.orbit{position:absolute;width:205px;height:205px;border:1px solid #ffffff1c;border-radius:50%}
+.orbit:after{content:'';position:absolute;inset:-20px;border:1px dashed #ffffff15;border-radius:50%}
+.clock{width:153px;height:153px;border:9px solid #ffffff26;border-radius:50%;position:relative;background:linear-gradient(135deg,#fff8f1,#ffe2c9);background-clip:padding-box;box-shadow:0 22px 40px #57051635,inset 0 0 0 5px #fff;transform:rotate(-8deg)}
+.clock-face{width:100%;height:100%;padding:14px;color:#a92032}
+.floating{position:absolute;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #ffffff40;background:#ffffffed;color:#9b2634;border-radius:14px;box-shadow:0 12px 25px #600f2224;font-size:11px;font-weight:600;animation:float 5s ease-in-out infinite}
+.floating svg{color:#df6a29}.float-one{left:9px;top:38px;transform:rotate(-6deg)}.float-two{right:0;bottom:28px;animation-delay:-2.5s;transform:rotate(5deg)}
+.brand-bottom{margin-top:auto;display:flex;gap:10px;align-items:center;color:#f5d7dc;font-size:12px;border-top:1px solid #ffffff26;padding-top:21px}
+.brand-bottom svg{color:#ffc193}
+.login-panel{padding:44px 52px 32px;display:flex;flex-direction:column;justify-content:center}
+.logo-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:46px}.logo{width:132px;height:auto;display:block}
+.internal{font-size:10px;color:#9a7478;border:1px solid #eddbde;border-radius:20px;padding:6px 10px;white-space:nowrap;background:#fff8f7}
+.step{font-size:11px;letter-spacing:1.5px;font-weight:700;color:#bb747b;margin:0 0 12px;text-transform:uppercase}
+h2{font-size:29px;letter-spacing:-.9px;margin:0 0 11px;line-height:1.3}
+.intro{font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 29px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 10px}label span{color:var(--red)}
+.input-wrap{position:relative}.input-icon{position:absolute;left:17px;top:18px;color:#ac9598;pointer-events:none}
+input{width:100%;height:58px;border:1px solid #e5dcdd;background:#fcfaf9;border-radius:14px;padding:0 16px 0 49px;font-size:16px;color:var(--ink);transition:border-color .2s,box-shadow .2s;letter-spacing:.4px}
+input::placeholder{color:#b0a5a8;font-size:14px;letter-spacing:0}input:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 4px #f5822012}
+input[aria-invalid="true"]{border-color:var(--red)}
+.hint{font-size:11px;color:#99919a;margin:9px 0 23px;line-height:1.5}
+#error-msg{display:none;border:1px solid #f2d5d8;background:#fff3f4;color:#b11d30;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.5;margin-bottom:17px}
+.submit{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;padding:14px 18px;border:0;border-radius:14px;background:linear-gradient(110deg,#c92330,#df492e);color:#fff;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 9px 22px #c9233028;transition:transform .2s,box-shadow .2s}
+.submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 25px #c9233038}.submit:disabled{opacity:.75;cursor:wait}.submit:focus-visible{outline:3px solid #f58220;outline-offset:4px}
+.spinner{display:none;width:17px;height:17px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}.loading .spinner{display:block}.loading #btnIcon{display:none}
+.device-note{display:flex;gap:10px;align-items:flex-start;margin-top:24px;padding:14px;background:#f8f6f5;border:1px solid #eee8e5;border-radius:13px;color:#8c8083}.device-note svg{margin-top:2px}.device-note p{font-size:11px;line-height:1.65;margin:0}.device-note strong{font-weight:600;color:#64595e}
+.footer{margin-top:35px;padding-top:19px;border-top:1px solid #eee8e6;font-size:10px;text-align:center;color:#a39a9b;line-height:1.7}
+@keyframes enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{translate:0 -7px}}
+@media(max-width:900px){.brand-panel{padding:36px 30px}.brand-panel h1{font-size:37px}.login-panel{padding:36px 32px}.internal{display:none}.float-one{left:-8px}.float-two{right:-10px}}
+@media(max-width:680px){body{padding:18px 14px;align-items:start}.shell{grid-template-columns:1fr;border-radius:24px;max-width:440px}.brand-panel{min-height:0;padding:24px 27px 28px}.brand-top{font-size:10px;letter-spacing:1.5px}.brand-symbol{width:30px;height:30px;border-radius:9px}.brand-symbol svg{width:17px}.eyebrow{margin:22px 0 10px;font-size:9px}.brand-panel h1{font-size:31px;letter-spacing:-1px}.brand-panel h1 br{display:none}.brand-panel h1 span{display:block}.brand-description{font-size:12px;line-height:1.6;margin-top:12px;max-width:290px}.illustration,.brand-bottom{display:none}.login-panel{padding:27px 27px 23px}.logo-row{margin-bottom:25px}.logo{width:115px}.internal{display:block;font-size:9px}h2{font-size:25px}.intro{font-size:13px;margin-bottom:24px}.step{font-size:10px}.footer{margin-top:25px}.device-note{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Phiên bản giao diện nâng cấp */
+body{padding:44px 26px;background:#270f19;background-image:radial-gradient(ellipse at 8% 5%,#91313a80,transparent 50%),radial-gradient(ellipse at 95% 100%,#bb431b4d,transparent 48%),linear-gradient(120deg,#30131e,#401620 55%,#28121a);position:relative;isolation:isolate}
+body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#ffffff18 .6px,transparent .6px);background-size:7px 7px;opacity:.25}
+.shell{width:min(1130px,100%);grid-template-columns:1.12fr 1fr;background:linear-gradient(135deg,#ffffff0b,#ffffff03);border:1px solid #ffffff20;border-radius:34px;box-shadow:0 38px 100px #12060b66;backdrop-filter:blur(16px);padding:13px;gap:0}
+.brand-panel{border-radius:23px;background:radial-gradient(ellipse at 45% 65%,#be3a3d30,transparent 60%);min-height:735px;padding:34px 39px 28px;overflow:hidden}
+.brand-panel:before{background-size:55px 55px;mask-image:radial-gradient(ellipse at center,#000,transparent 75%);opacity:.8}
+.brand-panel:after{width:460px;height:460px;right:-260px;top:-185px;border:1px solid #ffffff15;box-shadow:0 0 0 30px #ffffff02,0 0 0 65px #ffffff02}
+.brand-top{font-size:10px;letter-spacing:2.2px;color:#ecd4d7}.brand-symbol{background:#ffffff08;border-color:#ffffff26;border-radius:11px}
+.eyebrow{font-size:10px;font-weight:500;color:#e9b7a9;letter-spacing:2px;margin:48px 0 16px}
+.brand-panel h1{font-size:43px;line-height:1.24;font-weight:650;letter-spacing:-1.7px}.brand-panel h1 span{color:#f4bca0}
+.brand-description{font-size:13px;color:#c7aab3;line-height:1.85;margin-top:17px;max-width:330px}
+.illustration{height:306px;margin:5px -12px 0;perspective:1000px}
+.orbit{width:273px;height:273px;border-color:#ffffff15;transform:rotateX(22deg);background:radial-gradient(ellipse,#ffae7110,transparent 70%)}
+.orbit:after{inset:-17px;border:1px solid #ffffff0a}
+.halo-ring{position:absolute;width:232px;height:232px;border-radius:50%;border:1px solid #e9ae8030;box-shadow:0 0 70px #f3945933}
+.clock{width:205px;height:205px;border:8px solid #ba7c6480;transform:rotate(-12deg);background:linear-gradient(135deg,#fffaf1,#f0d9c3);box-shadow:15px 28px 45px #13050c70,inset 0 0 0 2px #fff8ed,inset 0 0 30px #ca956d25}
+.clock:before{content:'';position:absolute;inset:-9px;border:1px solid #ffcd9c88;border-radius:50%}
+.clock-face{padding:17px;filter:drop-shadow(2px 3px 2px #a9203220)}
+.clock-label{position:absolute;top:49px;left:0;width:100%;font-size:7px;font-weight:700;letter-spacing:2px;color:#b78476;text-align:center}
+.clock-caption{position:absolute;bottom:7px;font-size:8px;letter-spacing:3px;color:#ac858e}
+.floating{background:linear-gradient(130deg,#fffdf8,#f8ece3);border:1px solid #ffffffdd;padding:13px 15px;gap:11px;border-radius:14px;box-shadow:0 18px 30px #14060e44;font-size:12px;line-height:1.6}
+.floating small{display:block;font-size:7px;font-weight:600;letter-spacing:1.1px;color:#b6887b;line-height:1.6}
+.floating svg{background:#f7e3d4;width:32px;height:32px;padding:7px;border-radius:10px}
+.float-one{left:0;top:52px}.float-two{right:0;bottom:46px}
+.brand-bottom{border-color:#ffffff13;padding-top:20px;color:#d2b5bd;font-size:11px;line-height:1.8;gap:12px}.brand-bottom small{font-size:9px;color:#9f7f88}.brand-bottom svg{width:31px;height:31px;background:#ffffff08;padding:6px;border:1px solid #ffffff18;border-radius:9px;color:#ceab9c}
+.login-panel{position:relative;border-radius:24px;background:linear-gradient(155deg,#fffefa,#fffaf5);padding:37px 48px 28px;box-shadow:0 5px 20px #13040b30;justify-content:flex-start;overflow:hidden}
+.login-panel:before{content:'';position:absolute;top:-180px;right:-150px;width:350px;height:350px;border-radius:50%;border:45px solid #f6eae080;pointer-events:none}
+.logo-row{position:relative;margin-bottom:35px}.logo{width:124px}.internal{font-size:9px;border-color:#eaded4;background:#fbf3eb;color:#987d69;letter-spacing:.2px;padding:7px 11px}
+.welcome-icon{width:53px;height:53px;border-radius:16px;background:linear-gradient(145deg,#f9eee2,#fff8f2);border:1px solid #efddcb;display:grid;place-items:center;color:#b1543c;box-shadow:0 5px 12px #95533209;margin-bottom:24px}
+.step{font-size:9px;letter-spacing:2px;color:#a17f6d;margin-bottom:12px}
+h2{font-size:34px;line-height:1.2;letter-spacing:-1.15px;font-weight:650;color:#30232b;margin-bottom:15px}
+.intro{font-size:12px;color:#938587;line-height:1.8;margin-bottom:29px}
+label{font-size:12px;color:#5b4650;margin-bottom:10px}input{height:57px;background:#fff;border-color:#e6dcd5;border-radius:12px;color:#513740;box-shadow:0 3px 7px #74452d04}.input-icon{color:#b39b8b}input::placeholder{color:#b4a59c;font-size:13px}
+.hint{font-size:10px;color:#af9b91;margin:10px 0 22px}
+.submit{min-height:55px;border-radius:12px;background:linear-gradient(105deg,#a71d33,#c82f36 60%,#dc5338);box-shadow:0 10px 23px #ad26322b;border:1px solid #ffffff15;font-size:13px;letter-spacing:.2px}
+.device-note{margin-top:24px;background:transparent;border:0;border-radius:0;padding:0;gap:10px;color:#a69386}.device-note p{font-size:10px;color:#ac9990}.device-note strong{font-size:11px;color:#887265}.device-note svg{width:16px;height:16px}
+.footer{margin-top:auto;padding-top:17px;color:#b59f93;border-color:#eae0d7;font-size:9px;letter-spacing:.2px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr 1fr}.brand-panel{padding:33px 26px;min-height:720px}.brand-panel h1{font-size:36px}.login-panel{padding:35px 32px 26px}.float-one{left:-8px}.float-two{right:-8px}.floating{padding:10px 11px}.brand-description{max-width:290px}.internal{display:none}}
+@media(max-width:760px){body{padding:20px 14px}.shell{grid-template-columns:1fr;max-width:460px;padding:8px;border-radius:29px}.brand-panel{min-height:0;padding:24px 24px 28px}.brand-top{font-size:9px;letter-spacing:1.8px}.brand-symbol{width:31px;height:31px}.eyebrow{margin:27px 0 13px;font-size:8px;letter-spacing:1.7px}.brand-panel h1{font-size:32px;line-height:1.25;letter-spacing:-1px}.brand-panel h1 br{display:none}.brand-panel h1 span{display:block}.brand-description{font-size:11px;margin-top:13px;max-width:320px;line-height:1.8}.illustration,.brand-bottom{display:none}.login-panel{padding:29px 28px 23px;border-radius:21px}.logo-row{margin-bottom:27px}.logo{width:115px}.internal{display:block;font-size:8px;padding:6px 9px}.welcome-icon{position:absolute;right:28px;top:98px;width:43px;height:43px;border-radius:13px}.welcome-icon svg{width:21px}.step{font-size:8px;margin-bottom:12px}h2{font-size:30px;max-width:250px}.intro{font-size:12px;margin-bottom:26px}.device-note{margin-top:23px}.footer{margin-top:27px}.login-panel:before{opacity:.6}.floating{animation:none}}
+@media(max-width:350px){.brand-panel h1{font-size:28px}.login-panel{padding-left:20px;padding-right:20px}h2{font-size:26px}.welcome-icon{right:20px;width:36px;height:36px}.internal{display:none}}
+
+/* Tông chủ đạo trắng – đỏ – cam */
+body{background:#fff8f3;background-image:radial-gradient(ellipse at 6% 10%,#ffd7b680,transparent 45%),radial-gradient(ellipse at 94% 95%,#fbd0d550,transparent 43%),linear-gradient(130deg,#fff,#fff7ef);color:#30232b}
+body:before{background-image:radial-gradient(#c9233017 .6px,transparent .6px);opacity:.3}
+.shell{background:#ffffffc9;border-color:#fff;border-radius:34px;box-shadow:0 30px 85px #b3442814,0 6px 20px #c9233009}
+.brand-panel{background:radial-gradient(ellipse at 100% 95%,#f58220b0,transparent 58%),linear-gradient(145deg,#b61e30,#cf2933 58%,#e44b2e);color:#fff}
+.brand-panel:before{opacity:.9}.brand-panel:after{border-color:#ffffff26;box-shadow:0 0 0 30px #ffffff05,0 0 0 65px #ffffff03}
+.brand-top{color:#fff0e9}.brand-symbol{background:#ffffff13;border-color:#ffffff40}
+.eyebrow{color:#ffe0c6}.eyebrow:before{background:#ffbd87}
+.brand-panel h1 span{color:#ffd0a6}.brand-description{color:#fff0e7;font-size:15px;font-weight:500}
+.orbit{border-color:#ffffff30;background:radial-gradient(ellipse,#ffb77924,transparent 70%)}.orbit:after{border-color:#ffffff19}
+.halo-ring{border-color:#ffd4a859;box-shadow:0 0 70px #ffca7d45}
+.clock{border-color:#f6b77b;box-shadow:15px 28px 45px #77132935,inset 0 0 0 2px #fff8ed,inset 0 0 30px #f5822020}.clock:before{border-color:#ffdcaf}
+.clock-caption{color:#ffd7c0}.floating{box-shadow:0 18px 30px #8f17262b}.floating svg{color:#e76820;background:#ffead7}.floating small{color:#c98258}
+.brand-bottom{border-color:#ffffff2b;color:#fff0e6}.brand-bottom small{color:#ffd0b4}.brand-bottom svg{background:#ffffff13;border-color:#ffffff36;color:#ffdab9}
+.login-panel{background:linear-gradient(155deg,#fff,#fffaf5);box-shadow:0 5px 20px #aa4e2c0a}.login-panel:before{border-color:#fff1e780}
+.internal{border-color:#ffd8c0;background:#fff6ee;color:#cd682e}
+.welcome-icon{background:linear-gradient(145deg,#ffead6,#fff7ef);border-color:#ffdab9;color:#df6b25;box-shadow:0 5px 12px #f5822010}
+.step{color:#cf602d}.input-icon{color:#d69268}
+.submit{background:linear-gradient(105deg,#c92330,#df3c2c 60%,#f58220);box-shadow:0 10px 23px #c923302b}
+.device-note svg{color:#e57e37}.footer{border-color:#f2e4db}
+@media(max-width:760px){.brand-description{font-size:13px}}
+.slogan-lines{max-width:100%;font-size:13px;line-height:1.65;margin-top:20px}
+.slogan-lines p{margin:0 0 9px;padding-left:18px;position:relative}
+.slogan-lines p:before{content:'';position:absolute;left:0;top:.65em;width:6px;height:6px;background:#ffcc9c;border-radius:50%;box-shadow:0 0 0 3px #ffffff0a}
+.slogan-lines p:last-child{margin-bottom:0}
+@media(max-width:760px){.slogan-lines{font-size:11px;margin-top:16px;line-height:1.7}.slogan-lines p{margin-bottom:7px;padding-left:15px}}
+/* Typography: Be Vietnam Pro */
+.brand-panel h1{font-weight:700;letter-spacing:-1.4px}
+h2{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.35;text-wrap:balance;color:#c92330}
+.step{font-weight:600;letter-spacing:1.5px}
+.intro{line-height:1.85}.slogan-lines{font-weight:400;line-height:1.85}
+input{font-weight:500}.submit{font-weight:600;letter-spacing:0}
+@media(max-width:760px){h2{font-size:27px;letter-spacing:-.4px;max-width:260px}.brand-panel h1{font-size:30px;letter-spacing:-.8px}}
+@media(max-width:350px){h2{font-size:24px}.brand-panel h1{font-size:26px}}
+/* Ảnh nền người dùng cung cấp */
+body{background:#fff8f3;isolation:isolate}
+body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.60),rgba(255,247,239,.38)),url('https://files.catbox.moe/6sose9.jpg') center center / cover no-repeat;opacity:1}
+.shell{background:rgba(255,255,255,.87);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 85px #602b2926,0 6px 20px #c9233012}
+/* Sửa lớp nền và thứ tự hiển thị họa tiết */
+body{background-color:#fff8f3;background-image:linear-gradient(115deg,rgba(255,255,255,.25),rgba(255,247,239,.15)),url('https://files.catbox.moe/6sose9.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
+body:before{display:none}
+.login-panel{isolation:isolate}.login-panel:before{z-index:0}.login-panel>*{position:relative;z-index:1}
+.logo[hidden],.logo-fallback[hidden]{display:none}
+.logo-fallback{display:block;color:#c92330;font-size:21px;font-weight:700;letter-spacing:-1px;line-height:1.15}
+.logo-fallback small{display:block;font-size:8px;font-weight:600;letter-spacing:3px;color:#ef7e25;margin-top:5px}
+@media(max-width:760px){body{background-attachment:scroll}.login-panel>.welcome-icon{position:absolute}}
+/* Khung tương tác kính mờ trong suốt */
+body{background-image:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,247,239,.08)),url('https://files.catbox.moe/6sose9.jpg')}
+.shell{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%);box-shadow:0 30px 85px rgba(73,36,31,.22),inset 0 1px 0 rgba(255,255,255,.6)}
+.brand-panel{background:radial-gradient(ellipse at 100% 95%,rgba(245,130,32,.45),transparent 58%),linear-gradient(145deg,rgba(182,30,48,.76),rgba(207,41,51,.67) 58%,rgba(228,75,46,.64));box-shadow:inset 0 1px 0 #ffffff25}
+.login-panel{background:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,250,245,.35));border:1px solid rgba(255,255,255,.60);box-shadow:0 5px 20px #aa4e2c09,inset 0 1px 0 #ffffff80}
+.login-panel:before{border-color:rgba(255,241,231,.22)}
+input{background:rgba(255,255,255,.74);border-color:rgba(204,170,152,.60)}
+input:focus{background:rgba(255,255,255,.95)}
+.intro{color:#716165}.hint{color:#88746a}.device-note p{color:#806d64}.device-note strong{color:#6e584c}.footer{color:#8b7568;border-color:#a787702b}
+@media(max-width:760px){.login-panel{background:linear-gradient(155deg,rgba(255,255,255,.65),rgba(255,250,245,.52))}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.shell{background:rgba(255,255,255,.8)}.login-panel{background:rgba(255,250,245,.9)}}

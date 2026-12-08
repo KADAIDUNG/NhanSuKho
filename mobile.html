@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cổng Công Nhân · Đại Dũng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style id="dynamic-print-page-style">
+        @page { margin: 12mm; size: A4 portrait; }
+    </style>
+
+    <link rel="stylesheet" href="./css/mobile.css">
+    <script src="./js/config.js"></script>
+    <script src="./js/api-bridge.js"></script>
+</head>
+<body data-manv="" data-role="">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">DD</div>
+                <div>
+                    <div class="brand-name">ĐẠI DŨNG</div>
+                    <div class="brand-sub" id="brand-scope-sub">Khối Công Nhân</div>
+                </div>
+            </div>
+
+            <div class="user-card" id="ui-header">
+                <div class="user-avatar" id="user-avatar"><i class="fas fa-spinner fa-spin"></i></div>
+                <div class="user-info">
+                    <h5 id="user-name">Đang tải dữ liệu...</h5>
+                    <p>MSNV: <span id="user-manv">---</span> • <span id="user-role-text">---</span></p>
+                </div>
+            </div>
+
+            <div class="nav-label">Không gian công nhân</div>
+            <nav class="nav-custom" id="ui-nav" aria-label="Điều hướng chức năng">
+                <button class="active" id="tab-chamcong" onclick="switchTab('chamcong')"><i class="fas fa-fingerprint"></i><span id="tab-cc-label">Chấm công</span></button>
+                <button id="tab-tangca" onclick="switchTab('tangca')"><i class="fas fa-business-time"></i><span>Tăng ca</span></button>
+                <button id="tab-lichsu" onclick="switchTab('lichsu')"><i class="fas fa-clock-rotate-left"></i><span>Lịch sử</span></button>
+                <button id="tab-phieu" onclick="switchTab('phieu')"><i class="fas fa-file-arrow-down"></i><span>Xuất phiếu</span></button>
+            </nav>
+
+            <div class="side-note">
+                <strong id="side-note-title"><i class="fas fa-shield-halved me-1"></i> Đồng bộ NHAP CONG</strong>
+                <span id="side-note-desc">Dữ liệu chấm công &amp; tăng ca ghi trực tiếp vào bảng công Khối Công nhân và tự tổng hợp sang BC CONG NHAN.</span>
+                <button type="button" id="btn-back-admin" class="btn btn-warning btn-sm w-100 mt-2 fw-bold text-dark d-none" onclick="AppAuth.goToPage('admin')">
+                    <i class="fas fa-user-shield me-1"></i> Trang Quản trị Admin
+                </button>
+                <button type="button" id="btn-back-pc" class="btn btn-light btn-sm w-100 mt-2 fw-bold text-danger d-none" onclick="AppAuth.goToPage('pc')">
+                    <i class="fas fa-desktop me-1"></i> Mở Dashboard Quản lý
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow" id="topbar-eyebrow">Cổng công nhân • Nhà máy Vũng Tàu</p>
+                    <h1>Quản lý ngày làm việc</h1>
+                </div>
+                <button class="logout-btn" onclick="openLogoutModal()" title="Đăng xuất">
+                    <i class="fas fa-arrow-right-from-bracket"></i><span>Đăng xuất</span>
+                </button>
+            </header>
+
+            <div id="demo-banner" class="alert alert-warning py-2 px-3 small rounded-4 mb-3 d-none">
+                <i class="fas fa-flask me-1"></i> <b>Chế độ xem thử (Demo)</b> — Dữ liệu đang lưu tạm trên trình duyệt. Cấu hình <code>GAS_API_URL</code> trong <code>js/config.js</code> để nối Google Sheets thật.
+            </div>
+
+            <section class="hero-card">
+                <div>
+                    <h2 id="hero-greeting">Chào mừng bạn quay lại!</h2>
+                    <p id="hero-sub">Chấm công theo ca (CA1/CA2A/CA2B/CA3), đăng ký tăng ca, đối chiếu vân tay và xuất biểu mẫu chuẩn Đại Dũng.</p>
+                </div>
+                <div class="hero-icon"><i class="fas fa-helmet-safety"></i></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 1: CHẤM CÔNG / XÁC NHẬN CÔNG           -->
+            <!-- ========================================== -->
+            <div id="sec-chamcong" class="section-content">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="text-danger mb-0" id="cc-section-title"><i class="fas fa-check-circle me-1"></i> Chấm Công / Xác Nhận Ngày Làm</h5>
+                    <span id="cc-fingerprint-badge" class="badge bg-light text-dark border px-3 py-2 d-none"></span>
+                </div>
+
+                <div id="cc-leader-box" class="mb-3 d-none p-3 bg-light border border-primary rounded">
+                    <label class="form-label text-primary fw-bold"><i class="fas fa-users-cog me-1"></i> Chấm công hộ công nhân (Quyền Tổ trưởng / Admin)</label>
+                    <select class="form-select border-primary fw-bold" id="cc-nhanvien">
+                        <option value="">-- Chấm công cho bản thân tôi --</option>
+                    </select>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-12">
+                        <label class="form-label">Ngày làm việc <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="cc-ngay">
+                    </div>
+                    <div class="col-md-6 col-12" id="cc-ca-wrap">
+                        <label class="form-label">Ca làm việc <span class="text-danger">*</span></label>
+                        <select class="form-select" id="cc-ca">
+                            <option value="CA1" selected>Ca 1 (07:30 – 16:30)</option>
+                            <option value="CA2A">Ca 2A (16:30 – 00:30)</option>
+                            <option value="CA2B">Ca 2B (18:30 – 02:30)</option>
+                            <option value="CA3">Ca 3 (23:00 – 07:00)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-12">
+                        <label class="form-label">Trạng thái / Nghỉ phép</label>
+                        <select class="form-select" id="cc-leave" onchange="onChangeLeaveMode()">
+                            <option value="" selected>Đi làm hành chính bình thường</option>
+                            <option value="PP">PP — Nghỉ phép năm cả ngày (8h)</option>
+                            <option value="P">P — Nghỉ phép năm nửa ngày (4h)</option>
+                            <option value="KL">KL — Nghỉ không lương</option>
+                            <option value="NL">NL — Nghỉ lễ</option>
+                            <option value="OM">OM — Nghỉ ốm</option>
+                            <option value="CD">CD — Nghỉ chế độ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-12" id="cc-hours-wrap">
+                        <label class="form-label">Số giờ hành chính <span class="text-danger">*</span></label>
+                        <select class="form-select" id="cc-sogio">
+                            <option value="8" selected>8 giờ (Cả ngày)</option>
+                            <option value="7.5">7.5 giờ</option>
+                            <option value="7">7 giờ</option>
+                            <option value="6.5">6.5 giờ</option>
+                            <option value="6">6 giờ</option>
+                            <option value="5.5">5.5 giờ</option>
+                            <option value="5">5 giờ</option>
+                            <option value="4.5">4.5 giờ</option>
+                            <option value="4">4 giờ (Nửa ngày)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details class="mb-4 bg-light p-3 border rounded">
+                    <summary class="small fw-bold text-primary" style="cursor:pointer;">
+                        <i class="fas fa-sliders me-1"></i> Tùy chọn thêm (Dự án, Phụ cấp ca đêm / ngoài trời, Ghi chú)
+                    </summary>
+                    <div class="row g-2 mt-2 pt-2 border-top">
+                        <div class="col-md-6 col-12">
+                            <label class="form-label small mb-1">Dự án</label>
+                            <input type="text" class="form-control form-control-sm" id="cc-duan" placeholder="Ví dụ: Dự án VT-2026...">
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <label class="form-label small mb-1">Ghi chú</label>
+                            <input type="text" class="form-control form-control-sm" id="cc-ghichu" placeholder="Ghi chú thêm nếu có...">
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-3 mt-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="cc-pc-cadem">
+                                <label class="form-check-label small fw-semibold" for="cc-pc-cadem">Phụ cấp ca đêm (đủ 8 tiếng)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="cc-pc-ngoaitroi">
+                                <label class="form-check-label small fw-semibold" for="cc-pc-ngoaitroi">Phụ cấp làm việc ngoài trời</label>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <button class="btn btn-danger w-100" id="btn-cc" onclick="submitXacNhanCong()">Gửi Chấm Công</button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: ĐĂNG KÝ TĂNG CA                     -->
+            <!-- ========================================== -->
+            <div id="sec-tangca" class="section-content d-none">
+                <h5 class="text-danger mb-4"><i class="fas fa-clock me-1"></i> Phiếu Đăng Ký Tăng Ca</h5>
+
+                <div id="leader-select-container" class="mb-3 d-none p-3 bg-light border border-primary rounded">
+                    <label class="form-label text-primary fw-bold"><i class="fas fa-users-cog me-1"></i> Đăng ký hộ công nhân (Quyền Tổ trưởng / Admin)</label>
+                    <select class="form-select border-primary fw-bold" id="tc-nhanvien">
+                        <option value="">-- Tự đăng ký cho bản thân tôi --</option>
+                    </select>
+                    <small class="text-muted mt-1 d-block">Chọn công nhân nếu bạn muốn đăng ký tăng ca thay cho họ.</small>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-12">
+                        <label class="form-label">Ngày tăng ca <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="tc-ngay">
+                    </div>
+                    <div class="col-md-6 col-12" id="tc-ca-wrap">
+                        <label class="form-label">Ca tăng ca <span class="text-danger">*</span></label>
+                        <select class="form-select" id="tc-ca">
+                            <option value="CA1" selected>Ca 1 (Sau 16:30 / Chủ Nhật)</option>
+                            <option value="CA2A">Ca 2A (Sau 00:30 / Chủ Nhật)</option>
+                            <option value="CA2B">Ca 2B (Sau 02:30 / Chủ Nhật)</option>
+                            <option value="CA3">Ca 3 (Sau 07:00 / Chủ Nhật)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-5">
+                        <label class="form-label">Từ giờ <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control" id="tc-tugio" value="16:30" oninput="updateEstimatedOT()">
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label">Đến giờ <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control" id="tc-dengio" value="18:30" oninput="updateEstimatedOT()">
+                    </div>
+                    <div class="col-2 d-flex flex-column justify-content-end">
+                        <span class="badge bg-danger-subtle text-danger py-2 px-1 text-center fw-bold" id="tc-est-hours">2h</span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-12">
+                        <label class="form-label">Dự án (Project)</label>
+                        <input type="text" class="form-control" id="tc-duan" value="Chung" placeholder="Tên dự án / công trình...">
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label class="form-label">Mã công việc (Cost Center)</label>
+                        <input type="text" class="form-control" id="tc-costcenter" value="Chung" placeholder="Mã CV...">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nội dung công việc <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="tc-noidung" rows="3" placeholder="Ví dụ: Soạn thép, bốc xếp vật tư, tăng ca xe nâng..."></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="tc-cadem">
+                        <label class="form-check-label small fw-semibold" for="tc-cadem">Làm ca đêm</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="tc-pc-0h">
+                        <label class="form-check-label small fw-semibold" for="tc-pc-0h">Phụ cấp ca ngày tới 0h00</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="tc-pc-ngoaitroi">
+                        <label class="form-check-label small fw-semibold" for="tc-pc-ngoaitroi">Phụ cấp ngoài trời</label>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger w-100" id="btn-tc" onclick="submitTangCa()">Gửi Đăng Ký Tăng Ca</button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: LỊCH SỬ & VÂN TAY                   -->
+            <!-- ========================================== -->
+            <div id="sec-lichsu" class="section-content d-none">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 pb-3 border-bottom">
+                    <div style="min-width:170px;">
+                        <label class="form-label text-muted small mb-1">Tháng tra cứu</label>
+                        <input type="month" class="form-control form-control-sm border bg-light fw-bold" id="ls-thang" onchange="loadHistory()">
+                    </div>
+                    <div class="d-flex gap-4 text-end">
+                        <div>
+                            <label class="form-label text-muted small mb-0" id="ls-tong-cong-label">Ngày công HC</label>
+                            <h5 class="text-success mb-0 fw-bold" id="ls-tong-cong">0</h5>
+                        </div>
+                        <div>
+                            <label class="form-label text-muted small mb-0">Tổng giờ TC</label>
+                            <h5 class="text-danger mb-0 fw-bold" id="ls-tong-tc">0h</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ls-danh-sach">
+                    <div class="text-center text-muted my-4"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 4: HỆ THỐNG XUẤT PHIẾU (4 MẪU BIỂU)    -->
+            <!-- ========================================== -->
+            <div id="sec-phieu" class="section-content d-none">
+                <div id="phieu-selector-view">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div>
+                            <h5 class="text-danger mb-1"><i class="fas fa-print me-2"></i>Danh Sách Các Loại Phiếu Xuất</h5>
+                            <p class="text-muted small mb-0">Chọn mẫu biểu bạn cần xuất để kiểm tra, chỉnh sửa thông tin và in ấn.</p>
+                        </div>
+                        <span class="badge bg-light text-dark border px-3 py-2" id="role-badge-display">Quyền: Công nhân</span>
+                    </div>
+
+                    <div class="form-type-grid">
+                        <div class="form-type-card" onclick="selectPhieuType('canhan')">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="form-type-icon"><i class="fas fa-user-clock"></i></div>
+                                    <span class="form-type-badge"><i class="fas fa-file-lines"></i> Mẫu 1 • A4 Dọc</span>
+                                </div>
+                                <div class="form-type-title">1. Bảng Tính Tăng Ca Cá Nhân</div>
+                                <div class="form-type-desc">Tổng hợp các ngày tăng ca của cá nhân theo tháng (tách cột Ngày thường &amp; CN/Lễ Tết) để ký xác nhận.</div>
+                            </div>
+                            <div class="form-type-action">Mở bảng tính tăng ca <i class="fas fa-arrow-right"></i></div>
+                        </div>
+
+                        <div class="form-type-card card-xnc" onclick="selectPhieuType('xnc')">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="form-type-icon"><i class="fas fa-calendar-check"></i></div>
+                                    <span class="form-type-badge"><i class="fas fa-check-double"></i> Mẫu 2 • A4 Dọc</span>
+                                </div>
+                                <div class="form-type-title">2. Giấy Xác Nhận Ngày Công</div>
+                                <div class="form-type-desc">Đơn đề nghị Ban lãnh đạo xác nhận ngày đi làm thực tế (Giờ vào, Giờ ra, Lý do) gửi P.HCNS chấm công.</div>
+                            </div>
+                            <div class="form-type-action" style="color:#0f766e;">Mở giấy xác nhận công <i class="fas fa-arrow-right"></i></div>
+                        </div>
+
+                        <div class="form-type-card card-gt" id="card-phieu-gt" onclick="selectPhieuType('giaitrinh')">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="form-type-icon"><i class="fas fa-file-signature"></i></div>
+                                    <span class="form-type-badge"><i class="fas fa-scale-balanced"></i> Mẫu 3 • A4 Dọc</span>
+                                </div>
+                                <div class="form-type-title">3. Đơn Giải Trình Tăng Ca &gt; 40 Giờ</div>
+                                <div class="form-type-desc">Đơn giải trình danh sách công nhân có số giờ tăng ca trên 40 giờ trong tháng trình Ban Tổng Giám Đốc.</div>
+                            </div>
+                            <div class="form-type-action" style="color:#1d4ed8;">Mở đơn giải trình <i class="fas fa-arrow-right"></i></div>
+                        </div>
+
+                        <div class="form-type-card card-admin" id="card-phieu-admin" onclick="selectPhieuType('admin')">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="form-type-icon"><i class="fas fa-table-list"></i></div>
+                                    <span class="form-type-badge"><i class="fas fa-user-shield"></i> Mẫu 4 • A4 Ngang</span>
+                                </div>
+                                <div class="form-type-title">4. Bảng Yêu Cầu &amp; Chấm Công Ngoài Giờ</div>
+                                <div class="form-type-desc">Mẫu <b>WORKING OVERTIME REQUEST &amp; RECORD FORM</b> (15 cột) xuất danh sách công nhân tăng ca theo ngày.</div>
+                            </div>
+                            <div class="form-type-action" style="color:#d9530f;">Mở bảng 15 cột <i class="fas fa-arrow-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MẪU 1: BẢNG TÍNH TĂNG CA CÁ NHÂN -->
+                <div id="phieu-canhan-view" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <button type="button" class="back-to-types-btn" onclick="backToPhieuSelector()">
+                            <i class="fas fa-arrow-left"></i> Danh sách phiếu
+                        </button>
+                        <span class="badge bg-danger-subtle text-danger fw-bold px-3 py-2">Mẫu 1 • Bảng Tính Tăng Ca Cá Nhân</span>
+                    </div>
+
+                    <div class="mb-3 bg-light p-3 border rounded">
+                        <label class="form-label fw-bold">Chọn tháng cần xuất phiếu <span class="text-danger">*</span></label>
+                        <input type="month" class="form-control" id="xuat-thang">
+                    </div>
+
+                    <button class="btn btn-danger w-100 py-2 fw-bold" id="btn-xuat-phieu" onclick="xemThuPhieu()">
+                        <i class="fas fa-search me-2"></i> Kéo dữ liệu &amp; Xem trước
+                    </button>
+
+                    <div id="preview-container" class="mt-4 d-none border border-primary p-3 rounded bg-white shadow-sm">
+                        <h6 class="text-primary fw-bold mb-2"><i class="fas fa-edit"></i> Xem &amp; Sửa số giờ thực tế</h6>
+                        <div class="alert alert-warning small py-1 px-2 mb-3">
+                            <i class="fas fa-info-circle"></i> Bạn có thể chỉnh khung giờ, giờ tăng ca hoặc nội dung trước khi bấm In.
+                        </div>
+                        <div id="preview-list"></div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between fw-bold mb-3 small">
+                            <span>Giờ thường: <span id="preview-tong-thuong" class="text-danger fs-6">0</span>h</span>
+                            <span>Giờ CN/Lễ: <span id="preview-tong-cn" class="text-danger fs-6">0</span>h</span>
+                        </div>
+                        <button class="btn btn-success w-100 py-2 fw-bold" id="btn-in-canhan" onclick="inPhieuThucTe()">
+                            <i class="fas fa-print me-2"></i> Chốt Số Liệu &amp; In Phiếu (A4 Dọc)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MẪU 2: GIẤY XÁC NHẬN NGÀY CÔNG -->
+                <div id="phieu-xnc-view" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <button type="button" class="back-to-types-btn" onclick="backToPhieuSelector()">
+                            <i class="fas fa-arrow-left"></i> Danh sách phiếu
+                        </button>
+                        <span class="badge bg-success-subtle text-success fw-bold px-3 py-2">Mẫu 2 • Giấy Xác Nhận Ngày Công</span>
+                    </div>
+
+                    <div class="bg-light p-3 border rounded mb-3">
+                        <div class="row g-2">
+                            <div class="col-md-4 col-12">
+                                <label class="form-label">Tên tôi là <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm fw-bold" id="xnc-hoten">
+                            </div>
+                            <div class="col-md-4 col-6">
+                                <label class="form-label">Chức vụ</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-chucvu" value="CÔNG NHÂN">
+                            </div>
+                            <div class="col-md-4 col-6">
+                                <label class="form-label">Bộ phận</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-bophan" value="PHÒNG KHO">
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <label class="form-label">Dòng ngày tháng đầu đơn</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-ngay-header" value="Vũng Tàu, ngày .......... tháng.......... năm .......">
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <label class="form-label">Ngày tháng xác nhận</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-ngay-ky">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="form-label">Người đề nghị</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-sign-1">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="form-label">Trưởng Phòng ban</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-sign-2" value="TRỊNH VĂN HƯNG">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="form-label">Giám đốc nhà máy</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-sign-3" value="ĐƯỜNG PHÚC LỢI">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="form-label">Ban Tổng giám đốc</label>
+                                <input type="text" class="form-control form-control-sm" id="xnc-sign-4" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border border-primary p-3 rounded bg-white shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-primary fw-bold mb-0"><i class="fas fa-list-check me-1"></i> Danh sách ngày đề nghị xác nhận</h6>
+                            <span class="badge bg-success-subtle text-success fw-bold">Tổng: <span id="xnc-total-days">01</span> ngày</span>
+                        </div>
+                        <div id="xnc-rows-container"></div>
+                        <button type="button" class="btn btn-outline-primary w-100 my-2 py-2 fw-bold" style="border-style: dashed;" onclick="addXncRow()">
+                            <i class="fas fa-plus-circle me-1"></i> + Thêm dòng ngày làm việc
+                        </button>
+                        <button type="button" class="btn btn-success w-100 py-2 fw-bold mt-2" onclick="inGiayXacNhanCong()">
+                            <i class="fas fa-print me-2"></i> Xem &amp; In Giấy Xác Nhận Ngày Công (A4 Dọc)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MẪU 3: ĐƠN GIẢI TRÌNH TĂNG CA > 40 GIỜ -->
+                <div id="phieu-giaitrinh-view" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <button type="button" class="back-to-types-btn" onclick="backToPhieuSelector()">
+                            <i class="fas fa-arrow-left"></i> Danh sách phiếu
+                        </button>
+                        <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2">Mẫu 3 • Đơn Giải Trình Tăng Ca &gt; 40h</span>
+                    </div>
+
+                    <div class="bg-light p-3 border rounded mb-3">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-4 col-6">
+                                <label class="form-label">Tháng giải trình</label>
+                                <input type="month" class="form-control form-control-sm" id="gt-thang">
+                            </div>
+                            <div class="col-md-4 col-6">
+                                <label class="form-label">Mức lọc giờ TC</label>
+                                <select class="form-select form-select-sm" id="gt-min-hours">
+                                    <option value="40" selected>Từ 40 giờ trở lên (&ge; 40h)</option>
+                                    <option value="0">Tất cả công nhân có tăng ca (&gt; 0h)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 col-12 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm w-100 py-2 fw-bold" id="btn-load-gt" onclick="loadDonGiaiTrinh()">
+                                    <i class="fas fa-magnifying-glass me-1"></i> Kéo dữ liệu từ Sheet
+                                </button>
+                            </div>
+                        </div>
+                        <details class="mt-2">
+                            <summary class="small fw-bold text-primary" style="cursor:pointer;">
+                                <i class="fas fa-sliders me-1"></i> Tùy chỉnh ngày tháng, nội dung &amp; người ký duyệt
+                            </summary>
+                            <div class="row g-2 mt-2 pt-2 border-top">
+                                <div class="col-md-6 col-12">
+                                    <label class="form-label small mb-1">Dòng ngày tháng góc phải</label>
+                                    <input type="text" class="form-control form-control-sm" id="gt-ngay-header">
+                                </div>
+                                <div class="col-md-6 col-12">
+                                    <label class="form-label small mb-1">Nội dung giải trình thêm</label>
+                                    <input type="text" class="form-control form-control-sm" id="gt-noidung-them" placeholder="Để trống sẽ hiện dòng mặc định">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Người lập</label>
+                                    <input type="text" class="form-control form-control-sm" id="gt-sign-1" value="Nguyễn Thị Cẩm Ly">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Trưởng Bộ phận</label>
+                                    <input type="text" class="form-control form-control-sm" id="gt-sign-2" value="Trịnh Văn Hưng">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Giám đốc Nhà máy</label>
+                                    <input type="text" class="form-control form-control-sm" id="gt-sign-3" value="Đường Phúc Lợi">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Phê duyệt</label>
+                                    <input type="text" class="form-control form-control-sm" id="gt-sign-4" value="Nguyễn Thị Hồng Liên">
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="border border-primary p-3 rounded bg-white shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-primary fw-bold mb-0"><i class="fas fa-users me-1"></i> Danh sách công nhân (<span id="gt-count">0</span> người)</h6>
+                        </div>
+                        <div id="gt-rows-container"></div>
+                        <button type="button" class="btn btn-outline-primary w-100 my-2 py-2 fw-bold" style="border-style: dashed;" onclick="addGiaiTrinhRow()">
+                            <i class="fas fa-user-plus me-1"></i> + Thêm công nhân vào danh sách
+                        </button>
+                        <button type="button" class="btn btn-success w-100 py-2 fw-bold mt-2" onclick="inDonGiaiTrinh()">
+                            <i class="fas fa-print me-2"></i> Xem &amp; In Đơn Giải Trình (A4 Dọc)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MẪU 4: BẢNG YÊU CẦU & CHẤM CÔNG NGOÀI GIỜ (15 CỘT) -->
+                <div id="phieu-admin-view" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <button type="button" class="back-to-types-btn" onclick="backToPhieuSelector()">
+                            <i class="fas fa-arrow-left"></i> Danh sách phiếu
+                        </button>
+                        <span class="badge bg-warning-subtle text-dark border border-warning fw-bold px-3 py-2">Mẫu 4 • A4 Ngang (15 cột)</span>
+                    </div>
+
+                    <div class="bg-light p-3 border rounded mb-3">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6 col-12">
+                                <label class="form-label fw-bold">Ngày làm ngoài giờ</label>
+                                <input type="date" class="form-control" id="adm-phieu-ngay">
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <label class="form-label fw-bold">Phạm vi trích xuất</label>
+                                <select class="form-select" id="adm-phieu-chedo">
+                                    <option value="all" selected>Tất cả công nhân trong ngày</option>
+                                    <option value="single">Chỉ cá nhân đang đăng nhập</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <details class="mt-2">
+                            <summary class="small fw-bold text-primary" style="cursor:pointer;">
+                                <i class="fas fa-sliders me-1"></i> Tùy chỉnh Tổ nhóm / Bộ phận &amp; Người ký duyệt
+                            </summary>
+                            <div class="row g-2 mt-2 pt-2 border-top">
+                                <div class="col-md-4 col-12">
+                                    <label class="form-label small mb-1">Group / Tổ nhóm</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-group" value="BỘ PHẬN KHO - VẬN CHUYỂN">
+                                </div>
+                                <div class="col-md-4 col-6">
+                                    <label class="form-label small mb-1">Section / Bộ phận</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-section" value="KHO VẬN">
+                                </div>
+                                <div class="col-md-4 col-6">
+                                    <label class="form-label small mb-1">Department / Phòng ban</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-dept" value="KHO VẬN">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Người đề nghị</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-sign-suggest" value="NGUYỄN THỊ CẨM LY">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Người kiểm tra</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-sign-check" value="" placeholder="Để trống ký tay">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">Trưởng phòng/Xưởng</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-sign-head" value="TRỊNH VĂN HƯNG">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small mb-1">BGĐ Nhà máy</label>
+                                    <input type="text" class="form-control form-control-sm" id="adm-sign-bod" value="ĐƯỜNG PHÚC LỢI">
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <button class="btn btn-danger w-100 py-2 fw-bold" id="btn-xuat-phieu-admin" onclick="xemThuPhieuAdmin()">
+                        <i class="fas fa-magnifying-glass me-2"></i> Kéo danh sách tăng ca theo ngày
+                    </button>
+
+                    <div id="preview-admin-container" class="mt-4 d-none border border-primary p-3 rounded bg-white shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <h6 class="text-primary fw-bold mb-0"><i class="fas fa-users-viewfinder me-1"></i> Danh sách (<span id="adm-preview-count">0</span> người)</h6>
+                            <span class="badge bg-danger-subtle text-danger fw-bold">Tổng cộng: <span id="adm-preview-total">0</span> giờ</span>
+                        </div>
+                        <div id="preview-admin-list"></div>
+                        <button class="btn btn-outline-primary w-100 my-2 py-2 fw-bold" style="border-style: dashed;" data-bs-toggle="modal" data-bs-target="#modalExtraOvertime" onclick="openExtraModalForAdmin()">
+                            <i class="fas fa-user-plus me-1"></i> + Bổ sung thêm công nhân tăng ca
+                        </button>
+                        <button class="btn btn-success w-100 py-2 fw-bold mt-2" id="btn-in-admin" onclick="inPhieuAdminThucTe()">
+                            <i class="fas fa-print me-2"></i> Chốt Số Liệu &amp; In Bảng Yêu Cầu (A4 Ngang)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL BỔ SUNG TĂNG CA ĐỘT XUẤT -->
+    <div class="modal fade" id="modalExtraOvertime" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-calendar-plus me-1"></i> Bổ sung Tăng ca</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3" id="extra-emp-wrap">
+                        <label class="form-label fw-bold">Công nhân tăng ca</label>
+                        <select class="form-select" id="extra-emp-select">
+                            <option value="">-- Chính tôi --</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Ngày tăng ca <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="extra-date">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Ca</label>
+                            <select class="form-select" id="extra-ca">
+                                <option value="CA1" selected>Ca 1</option>
+                                <option value="CA2A">Ca 2A</option>
+                                <option value="CA2B">Ca 2B</option>
+                                <option value="CA3">Ca 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Từ giờ <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control border-danger fw-bold" id="extra-start" value="16:30">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Đến giờ <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control border-danger fw-bold" id="extra-end" value="18:30">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nội dung công việc <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="extra-desc" rows="2" placeholder="Ví dụ: tăng ca xe nâng, soạn thép..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="button" class="btn btn-danger fw-bold" id="btn-submit-extra" onclick="submitExtraOvertime()">
+                        <i class="fas fa-save me-1"></i> Lưu &amp; Bổ sung
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN ĐĂNG XUẤT -->
+    <div class="modal fade" id="modalLogoutConfirm" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h6 class="modal-title fw-bold"><i class="fas fa-sign-out-alt me-1"></i> Xác nhận đăng xuất</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-3">
+                    <p class="mb-0 small">Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
+                </div>
+                <div class="modal-footer bg-light justify-content-center">
+                    <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Ở lại</button>
+                    <button type="button" class="btn btn-danger btn-sm px-3" onclick="thucHienDangXuat()">Đăng xuất</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KHU VỰC IN MẪU 1: BẢNG TÍNH TĂNG CA CÁ NHÂN (A4 DỌC) -->
+    <div id="print-area" class="d-none-screen">
+        <div class="print-header">
+            <img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng Banner" style="width:100%;max-width:800px;display:block;margin:0 auto 10px auto;">
+            <h2 style="margin-top:15px;font-weight:bold;color:black;font-family:'Times New Roman',Times,serif;">BẢNG TÍNH TĂNG CA</h2>
+            <h4 style="font-weight:bold;color:black;font-family:'Times New Roman',Times,serif;">THÁNG <span id="pr-thang"></span> - <span id="pr-nam"></span></h4>
+        </div>
+        <table class="print-info">
+            <tr>
+                <td style="width:15%"><b>Họ và tên:</b></td>
+                <td style="width:40%" id="pr-hoten"></td>
+                <td style="width:15%"><b>MSNV:</b></td>
+                <td style="width:30%" id="pr-manv"></td>
+            </tr>
+            <tr><td><b>Vị trí:</b></td><td id="pr-vitri"></td><td></td><td></td></tr>
+            <tr><td><b>Phòng ban:</b></td><td id="pr-phong"></td><td></td><td></td></tr>
+        </table>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th rowspan="2">Ngày</th>
+                    <th rowspan="2">Thứ</th>
+                    <th rowspan="2">Nội dung công việc (công việc, công trình, dự án...)</th>
+                    <th colspan="2">Thời gian tăng ca</th>
+                    <th colspan="2">Số giờ tăng ca thực tế</th>
+                </tr>
+                <tr><th>Từ giờ</th><th>Đến giờ</th><th>Ngày thường</th><th>CN/Lễ Tết</th></tr>
+            </thead>
+            <tbody id="pr-tbody"></tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align:center;font-weight:bold;background:#f2f2f2;">TỔNG</td>
+                    <td id="pr-tong-thuong" style="font-weight:bold;">0</td>
+                    <td id="pr-tong-cn" style="font-weight:bold;">0</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div id="pr-ngay-in" style="margin-top:15px;text-align:right;font-family:'Times New Roman',serif;font-size:12pt;font-style:italic;"></div>
+        <table style="width:100%;margin-top:5px;text-align:center;font-family:'Times New Roman',serif;font-size:12pt;">
+            <tr><td style="width:33%"><b>Người Lập</b></td><td style="width:33%"><b>Trưởng phòng/Xưởng</b></td><td style="width:33%"><b>GĐ Nhà máy (phê duyệt)</b></td></tr>
+            <tr>
+                <td style="height:110px;vertical-align:bottom;font-weight:bold;text-transform:uppercase;" id="pr-ky-ten"></td>
+                <td style="vertical-align:bottom;font-weight:bold;">TRỊNH VĂN HƯNG</td>
+                <td style="vertical-align:bottom;font-weight:bold;">ĐƯỜNG PHÚC LỢI</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- KHU VỰC IN MẪU 2: GIẤY XÁC NHẬN NGÀY CÔNG (A4 DỌC) -->
+    <div id="print-area-xnc" class="d-none-screen">
+        <div class="xnc-print-wrap">
+            <div class="xnc-banner"><img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng Banner" style="width:100%;max-height:78px;object-fit:contain;display:block;"></div>
+            <div style="text-align:right;font-style:italic;font-size:11.5pt;margin-bottom:10px;" id="pr-xnc-header-date"></div>
+            <div style="text-align:center;font-size:15pt;font-weight:bold;margin-bottom:14px;">GIẤY XÁC NHẬN NGÀY CÔNG</div>
+            <div style="margin-left:20px;margin-bottom:10px;line-height:1.65;">
+                <div>Kính gửi &nbsp;: - Ban Giám đốc</div>
+                <div style="padding-left:72px;">- Phòng HCNS</div>
+                <div>Tên tôi là : <span id="pr-xnc-hoten" style="text-transform:uppercase;"></span></div>
+                <div>Chức vụ : <span id="pr-xnc-chucvu"></span></div>
+                <div>Bộ phận : <span id="pr-xnc-bophan"></span></div>
+            </div>
+            <div style="margin-left:20px;margin-bottom:10px;">Nay tôi làm đơn này kính đề nghị Ban lãnh đạo xác nhận cho tôi có đi làm các ngày trên để P.HCNS có căn cứ để chấm công cho tôi.</div>
+            <table class="xnc-table">
+                <thead>
+                    <tr>
+                        <th style="width:7%;">STT</th><th style="width:16%;">Ngày làm việc</th><th style="width:10%;">Thứ</th>
+                        <th style="width:11%;">Giờ vào</th><th style="width:11%;">Giờ ra</th>
+                        <th style="width:26%;">Lý do cần xác nhận</th><th style="width:19%;">Bằng chứng (nếu có)</th>
+                    </tr>
+                </thead>
+                <tbody id="pr-xnc-tbody"></tbody>
+            </table>
+            <div style="margin-left:20px;line-height:1.7;">
+                <div><b>Tổng số ngày đề nghị xác nhận:</b> <span id="pr-xnc-tongngay">01</span> ngày</div>
+                <div>Tôi xin cam kết các thông tin trên là đúng sự thật và xin chịu trách nhiệm về nội dung đã khai báo.</div>
+                <div>Tôi xin chân thành cảm ơn !</div>
+                <div style="font-weight:bold;margin-top:4px;">XÁC NHẬN</div>
+            </div>
+            <div style="text-align:right;font-style:italic;margin:4px 20px 8px 0;" id="pr-xnc-sign-date"></div>
+            <table class="xnc-sign-table">
+                <thead>
+                    <tr>
+                        <th style="width:25%;">Người đề nghị xác nhận</th><th style="width:25%;">Trưởng Phòng ban/bộ phận</th>
+                        <th style="width:25%;">Giám đốc nhà máy</th><th style="width:25%;">Ban Tổng giám đốc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="height:115px;vertical-align:bottom;font-weight:bold;text-transform:uppercase;" id="pr-xnc-sign1"></td>
+                        <td style="height:115px;vertical-align:bottom;font-weight:bold;text-transform:uppercase;" id="pr-xnc-sign2"></td>
+                        <td style="height:115px;vertical-align:bottom;font-weight:bold;text-transform:uppercase;" id="pr-xnc-sign3"></td>
+                        <td style="height:115px;vertical-align:bottom;font-weight:bold;text-transform:uppercase;" id="pr-xnc-sign4"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="border-bottom:2.5px solid #d71920;margin-top:36px;"></div>
+        </div>
+    </div>
+
+    <!-- KHU VỰC IN MẪU 3: ĐƠN GIẢI TRÌNH TĂNG CA > 40 GIỜ (A4 DỌC) -->
+    <div id="print-area-giaitrinh" class="d-none-screen">
+        <div class="gt-print-wrap">
+            <div class="gt-banner"><img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng Banner" style="width:100%;max-height:78px;object-fit:contain;display:block;"></div>
+            <div style="text-align:right;font-style:italic;font-size:11.5pt;margin-bottom:10px;" id="pr-gt-header-date"></div>
+            <div style="text-align:center;font-size:15pt;font-weight:bold;margin-bottom:2px;">ĐƠN GIẢI TRÌNH</div>
+            <div style="text-align:center;font-style:italic;font-size:12pt;margin-bottom:14px;" id="pr-gt-subtitle"></div>
+            <table style="width:100%;margin-left:35px;margin-bottom:10px;font-size:12pt;border-collapse:collapse;">
+                <tr>
+                    <td style="width:95px;vertical-align:top;">Kính gửi:</td>
+                    <td style="vertical-align:top;line-height:1.45;">Giám Đốc Nhà máy DDC Vũng Tàu;<br>Ban Tổng Giám đốc;<br>Chị Nguyễn Thị Hồng Liên – Phó Tổng Giám Đốc Tập Đoàn;</td>
+                </tr>
+            </table>
+            <div style="margin-left:15px;margin-bottom:6px;">Nội dung giải trình: <span id="pr-gt-noidung"></span></div>
+            <div style="margin-left:15px;margin-bottom:8px;">Danh sách công nhân tăng ca:</div>
+            <table class="gt-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width:6%;">STT</th><th rowspan="2" style="width:10%;">MSNV</th>
+                        <th rowspan="2" style="width:16%;">Họ và Tên</th><th rowspan="2" style="width:18%;">Vị trí</th>
+                        <th rowspan="2" style="width:25%;">Lý do tăng ca</th>
+                        <th colspan="2" style="width:15%;">Số giờ tăng ca<br>(dự kiến)</th>
+                        <th rowspan="2" style="width:10%;">Tổng giờ tăng ca<br>(dự kiến)</th>
+                    </tr>
+                    <tr><th style="width:7.5%;">Ngày<br>thường</th><th style="width:7.5%;">Ngày<br>CN + Lễ</th></tr>
+                </thead>
+                <tbody id="pr-gt-tbody"></tbody>
+            </table>
+            <div style="margin-left:15px;margin-top:8px;margin-bottom:14px;">Kính trình Ban Tổng Giám Đốc xem xét và phê duyệt !</div>
+            <table style="width:100%;text-align:center;font-family:'Times New Roman',Times,serif;font-size:11.5pt;border-collapse:collapse;">
+                <tr>
+                    <td style="width:23%;font-weight:bold;">Người lập</td><td style="width:25%;font-weight:bold;">Trưởng Bộ phận</td>
+                    <td style="width:26%;font-weight:bold;">Giám đốc Nhà máy</td><td style="width:26%;font-weight:bold;">Phê duyệt</td>
+                </tr>
+                <tr>
+                    <td style="height:95px;vertical-align:bottom;font-weight:bold;" id="pr-gt-sign1"></td>
+                    <td style="height:95px;vertical-align:bottom;font-weight:bold;" id="pr-gt-sign2"></td>
+                    <td style="height:95px;vertical-align:bottom;font-weight:bold;" id="pr-gt-sign3"></td>
+                    <td style="height:95px;vertical-align:bottom;font-weight:bold;" id="pr-gt-sign4"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- KHU VỰC IN MẪU 4: BẢNG YÊU CẦU & CHẤM CÔNG NGOÀI GIỜ (15 CỘT - A4 NGANG) -->
+    <div id="print-area-admin" class="d-none-screen">
+        <div class="admin-ot-print-wrap">
+            <div class="admin-ot-banner"><img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng Banner" style="width:100%;max-height:78px;object-fit:contain;display:block;"></div>
+            <div class="admin-ot-title">WORKING OVERTIME REQUEST &amp; RECORD FORM/BẢNG YÊU CẦU &amp; CHẤM CÔNG LÀM NGOÀI GIỜ</div>
+            <table class="admin-ot-meta">
+                <tr>
+                    <td style="width:38%;text-align:left;">Group/<i>Tổ nhóm</i>: <span id="pr2-group"></span></td>
+                    <td style="width:32%;text-align:center;">Section/<i>Bộ phận</i>: <span id="pr2-section"></span></td>
+                    <td style="width:30%;text-align:right;">Department/<i>Phòng ban</i>: <span id="pr2-dept"></span></td>
+                </tr>
+            </table>
+            <table class="admin-ot-table">
+                <thead>
+                    <tr>
+                        <th rowspan="3" style="width:28px;">No/<br><i>STT</i></th>
+                        <th rowspan="3" style="width:58px;">ID.code/<br><i>Mã NV</i></th>
+                        <th rowspan="3" style="width:145px;">Employee's name/<br><i>Họ tên nhân viên</i></th>
+                        <th colspan="5">Over time proposal/<i>Đề nghị làm ngoài giờ</i></th>
+                        <th colspan="4">Actual OT/ <i>Xác nhận số giờ thực tế làm</i></th>
+                        <th rowspan="3" style="width:185px;">Reasons OT/<i>Lý do làm ngoài giờ</i></th>
+                        <th rowspan="3" style="width:68px;">overtime day</th>
+                        <th rowspan="3" style="width:82px;">Verified by HRD<br><i>PHCNS xác nhận</i></th>
+                    </tr>
+                    <tr>
+                        <th colspan="2">Project &amp; Cost Center<br><i>Dự án&amp;Mã CV</i></th>
+                        <th rowspan="2" style="width:68px;">Date<br><i>Ngày</i></th>
+                        <th colspan="2">Time / thời gian</th>
+                        <th colspan="3">Confirmed by Section/<i>Xác nhận<br>từ bộ phận</i></th>
+                        <th rowspan="2" style="width:68px;font-weight:normal;font-size:8pt;"><b>(Tick if working at night shift/</b><i>Ghi rõ nếu làm ca đêm</i><b>)</b></th>
+                    </tr>
+                    <tr>
+                        <th style="width:48px;">Project</th>
+                        <th style="width:54px;">Cost<br>Center<br>dự án</th>
+                        <th style="width:34px;"><div class="vertical-th">From/<i>Từ</i></div></th>
+                        <th style="width:34px;"><div class="vertical-th">To/<i>Đến</i></div></th>
+                        <th style="width:34px;"><div class="vertical-th">From/<i>Từ</i></div></th>
+                        <th style="width:34px;"><div class="vertical-th">To/<i>Đến</i></div></th>
+                        <th style="width:40px;"><div class="vertical-th">Total/<br><i>Tổng giờ</i></div></th>
+                    </tr>
+                    <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+                </thead>
+                <tbody id="pr2-tbody"></tbody>
+            </table>
+            <table class="admin-ot-sign">
+                <tr>
+                    <td style="width:22%;text-align:left;"><b>Suggested by /</b><br><i>Người đề nghị:</i></td>
+                    <td style="width:18%;text-align:left;"><b>Checked by/</b><br><i>Người kiểm tra</i></td>
+                    <td style="width:30%;text-align:center;"><b>Approved by Department Head/</b><br><i>Trưởng phòng/Trưởng xưởng phê duyệt:</i></td>
+                    <td style="width:30%;text-align:center;"><b>Approved by BOD/Project Manager/</b><br><i>Ban Giám đốc nhà máy/Trưởng dự án phê duyệt:</i></td>
+                </tr>
+                <tr>
+                    <td style="height:75px;vertical-align:bottom;text-align:left;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pr2-sign-suggest"></td>
+                    <td style="vertical-align:bottom;text-align:left;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pr2-sign-check"></td>
+                    <td style="vertical-align:bottom;text-align:center;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pr2-sign-head"></td>
+                    <td style="vertical-align:bottom;text-align:center;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pr2-sign-bod"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div id="app-toast" class="app-toast d-none"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./js/mobile.js"></script>
+</body>
+</html>

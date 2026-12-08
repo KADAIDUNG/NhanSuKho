@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đại Dũng • Quản Trị Toàn Năng (Super Admin)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/pc.css">
+    <script src="./js/config.js"></script>
+    <script src="./js/api-bridge.js"></script>
+</head>
+<body>
+    <div id="shade" onclick="toggleMenu(false)"></div>
+    <aside class="sidebar">
+        <a class="brand" href="#view-users" onclick="switchAdminTab('users');return false">
+            <span class="mark"><img src="https://i.postimg.cc/R0xMB3qC/2d7512c5110ec683033577cf2fc1e473.png" alt="Logo"></span>
+            <span>ĐẠI DŨNG<small>SUPER ADMIN</small></span>
+        </a>
+        <div class="navlabel">TRUNG TÂM QUẢN TRỊ</div>
+        <nav class="nav">
+            <button data-tab="users" class="active" onclick="switchAdminTab('users')"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span> Tài khoản &amp; Phân quyền</button>
+            <button data-tab="workers" onclick="switchAdminTab('workers')"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Danh sách BC Công nhân</button>
+            <button data-tab="attendance" onclick="switchAdminTab('attendance')"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span> Sửa / Xóa Công &amp; TC</button>
+            <button data-tab="system" onclick="switchAdminTab('system')"><span class="nav-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> Hệ thống &amp; Bảo trì</button>
+            <div class="navlabel">CHUYỂN CỔNG LÀM VIỆC</div>
+            <a href="pc.html" onclick="AppAuth.goToPage('pc');return false;"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span> Dashboard Quản lý (PC)</a>
+            <a href="mobile.html" onclick="AppAuth.goToPage('mobile');return false;"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span> Cổng Công nhân (Mobile)</a>
+            <div class="navlabel">GOOGLE SHEETS GỐC</div>
+            <a id="adm-link-user" href="https://docs.google.com/spreadsheets/d/1GYvJQu8Y4yeRFcPSrsO3g0q3dklBTdioLnlxfjfoaxY/edit?gid=0#gid=0" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5"/></svg></span> Sheet Tài khoản ↗</a>
+            <a id="adm-link-worker" href="https://docs.google.com/spreadsheets/d/1npqWvxziAVYe08SSJ_W6sfAW3aXbjYYQ6l0vFtgPwXY/edit?gid=1091352082#gid=1091352082" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span> Sheet Công nhân ↗</a>
+            <a id="adm-link-staff" href="https://docs.google.com/spreadsheets/d/17xyy-zizqOSrUPRibAESimbZM5RlhLVql6mmbKic3mk/edit?gid=638945693#gid=638945693" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span> Sheet Nhân viên ↗</a>
+            <a id="adm-link-ot" href="https://docs.google.com/spreadsheets/d/1_VlDTuHgBzQhaIWAQJp5OodqHwpPUpSIUtZu4K41hzA/edit?gid=514599121#gid=514599121" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span> Sheet Tăng ca &amp; Lý do ↗</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <b>Quyền Quản trị Toàn năng</b>
+            Cấp/xóa tài khoản, phân quyền 5 cấp và can thiệp an toàn dữ liệu Sheet.
+            <div style="margin-top:12px;color:var(--red)">ĐẠI DŨNG • VŨNG TÀU</div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="actions">
+                <button class="btn iconbtn mobilemenu" onclick="toggleMenu()" aria-label="Mở menu">☰</button>
+                <div>
+                    <div class="breadcrumb">Super Admin / Toàn quyền hệ thống</div>
+                    <h2 id="page-title">Quản lý Tài khoản &amp; Phân quyền</h2>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn primary" onclick="openUserModal()">+ Cấp tài khoản User</button>
+                <button class="btn btn-rollover" onclick="openRolloverModal()">🗓 Chuyển tháng mới</button>
+                <button class="btn btn-attendance" onclick="AppAuth.goToPage('pc')">▦ Vào Dashboard Quản lý</button>
+                <button class="btn iconbtn" onclick="toggleTheme()" title="Đổi sáng / tối">◐</button>
+                <div class="avatar" id="adm-avatar">AD</div>
+                <div class="adminlabel">
+                    <b id="adm-name">Quản trị viên</b>
+                    <div class="sub" id="adm-id"></div>
+                </div>
+                <button class="btn iconbtn" onclick="if(confirm('Bạn có chắc muốn đăng xuất?')) AppAuth.logout()" title="Đăng xuất">↪</button>
+            </div>
+        </header>
+
+        <div id="demo-notice" class="notice" hidden>Chế độ xem thử (Demo) • Mọi thao tác Thêm / Sửa / Xóa đang lưu tạm trên trình duyệt. Cấu hình <code>GAS_API_URL</code> trong <code>js/config.js</code> để ghi trực tiếp vào Google Sheets thật.</div>
+        <div id="error-notice" class="notice" role="alert" hidden></div>
+
+        <div class="greeting">
+            <div>
+                <div class="hero-kicker">SUPER ADMIN CONTROL CENTER</div>
+                <h1>Quản trị tài khoản &amp; dữ liệu toàn hệ thống.</h1>
+                <p>Cấp mới, đổi vai trò (Admin / Quản lý / Tổ trưởng / Công nhân / Văn phòng), quản trị danh sách BC CONG NHAN và sửa/xóa từng ngày công an toàn công thức.</p>
+            </div>
+            <div class="chip" id="adm-version-chip">Đang kết nối...</div>
+        </div>
+
+        <!-- TAB 1: TÀI KHOẢN & PHÂN QUYỀN -->
+        <section id="view-users" class="view active">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stathead"><span>Tổng tài khoản User</span><span><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span></div>
+                    <strong id="st-total">—</strong><small>Trong Sheet Tài khoản</small>
+                </div>
+                <div class="stat">
+                    <div class="stathead"><span>Admin &amp; Quản lý</span><span><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span></div>
+                    <strong id="st-managers">—</strong><small id="st-managers-sub">Toàn quyền &amp; Dashboard PC</small>
+                </div>
+                <div class="stat">
+                    <div class="stathead"><span>Công nhân &amp; Tổ trưởng</span><span><svg viewBox="0 0 24 24"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg></span></div>
+                    <strong id="st-workers">—</strong><small id="st-workers-sub">Role 1 &amp; leader</small>
+                </div>
+                <div class="stat">
+                    <div class="stathead"><span>Khối Nhân viên VP</span><span><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span></div>
+                    <strong id="st-office">—</strong><small>Role 0 (TANG CA &amp; NP)</small>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Danh sách Tài khoản đăng nhập (Sheet User)</h3>
+                        <p class="sub">Thêm, sửa tên/mã, đổi Role hoặc thu hồi quyền truy cập trực tiếp lên Google Sheet User</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="exportUsersCsv()">↓ Xuất CSV</button>
+                        <button class="btn primary" onclick="openUserModal()">+ Cấp tài khoản mới</button>
+                        <button class="btn" id="btn-refresh-admin" onclick="loadConsoleData(true)">↻ Làm mới</button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <div class="field search">
+                        <label for="u-search">Tìm kiếm tài khoản</label>
+                        <input id="u-search" placeholder="Mã NV, họ tên, tổ nhóm..." oninput="renderUsersTable()">
+                    </div>
+                    <div class="field" style="max-width:210px;">
+                        <label for="u-role-filter">Lọc theo quyền (Role)</label>
+                        <select id="u-role-filter" onchange="renderUsersTable()">
+                            <option value="">Tất cả quyền</option>
+                            <option value="admin">Admin (Quản trị toàn năng)</option>
+                            <option value="quanly">Quản lý (Dashboard PC)</option>
+                            <option value="leader">Tổ trưởng (leader)</option>
+                            <option value="worker">Công nhân (Role 1)</option>
+                            <option value="office">Văn phòng (Role 0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:55px">STT</th>
+                                <th style="width:105px">Mã NV</th>
+                                <th style="width:210px">Họ &amp; tên</th>
+                                <th style="width:155px">Quyền (Role)</th>
+                                <th>Xưởng / Tổ / Vị trí (HR)</th>
+                                <th style="width:165px">Đối chiếu BC</th>
+                                <th style="width:170px;text-align:right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr><td colspan="7" class="empty">Đang tải danh sách tài khoản…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DANH SÁCH BC CONG NHAN -->
+        <section id="view-workers" class="view">
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Quản lý danh sách công nhân trên tab BC CONG NHAN</h3>
+                        <p class="sub">Thêm mã công nhân vào dòng công thức trống tiếp theo hoặc gỡ khỏi bảng công (tuyệt đối không làm mất công thức SUMIFS/VLOOKUP)</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="loadConsoleData(true)">↻ Tải lại</button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <div class="field" style="max-width:260px;">
+                        <label for="bc-add-code">Thêm mã công nhân vào BC CONG NHAN</label>
+                        <input id="bc-add-code" placeholder="Nhập Mã NV (vd: 601736)...">
+                    </div>
+                    <button class="btn primary" id="btn-bc-add" onclick="addWorkerToBC()">+ Thêm vào BC CONG NHAN</button>
+                    <div class="field search">
+                        <label for="bc-search">Lọc danh sách hiện có</label>
+                        <input id="bc-search" placeholder="Tìm theo mã, họ tên, tổ nhóm..." oninput="renderWorkersTable()">
+                    </div>
+                </div>
+
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:55px">STT</th>
+                                <th style="width:105px">Mã NV</th>
+                                <th style="width:210px">Họ &amp; tên</th>
+                                <th>Xưởng / Phòng</th>
+                                <th>Tổ / Nhóm</th>
+                                <th>Vị trí</th>
+                                <th style="width:130px">Trạng thái</th>
+                                <th style="width:120px;text-align:right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workers-tbody">
+                            <tr><td colspan="8" class="empty">Đang tải danh sách công nhân…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SỬA / XÓA NGÀY CÔNG & TĂNG CA -->
+        <section id="view-attendance" class="view">
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Quản trị dữ liệu Công &amp; Tăng ca (NHAP CONG + LOG_TANG_CA)</h3>
+                        <p class="sub">Chỉnh sửa trực tiếp ca, giờ HC, giờ TC, phép hoặc xóa trắng dữ liệu một ngày (bảo toàn 100% công thức Sheet)</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn primary" onclick="openAttendanceModal()">+ Nhập / Sửa 1 ngày công</button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <div class="field" style="max-width:190px;">
+                        <label for="att-scope">Khối dữ liệu</label>
+                        <select id="att-scope" onchange="onChangeAdminScope(this.value)">
+                            <option value="worker" selected>👷 Công nhân (NHAP CONG)</option>
+                            <option value="staff">🏢 Nhân viên (TANG CA / NP)</option>
+                        </select>
+                    </div>
+                    <div class="field" style="max-width:170px;">
+                        <label for="att-month">Tháng dữ liệu</label>
+                        <input type="month" id="att-month" onchange="loadConsoleData(false, this.value)">
+                    </div>
+                    <div class="field search">
+                        <label for="att-search">Tìm kiếm</label>
+                        <input id="att-search" placeholder="Mã NV, họ tên, ghi chú, vân tay..." oninput="renderAttendanceTable()">
+                    </div>
+                    <div class="field" style="max-width:165px;">
+                        <label for="att-date-filter">Lọc đúng ngày</label>
+                        <input type="date" id="att-date-filter" onchange="renderAttendanceTable()">
+                    </div>
+                    <button class="btn" onclick="document.getElementById('att-search').value='';document.getElementById('att-date-filter').value='';renderAttendanceTable()">Đặt lại</button>
+                </div>
+
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:110px">Ngày</th>
+                                <th style="width:95px">Mã NV</th>
+                                <th style="width:180px">Họ &amp; tên</th>
+                                <th style="width:75px">Ca</th>
+                                <th style="width:80px;text-align:center">Giờ HC</th>
+                                <th style="width:80px;text-align:center">Giờ TC</th>
+                                <th style="width:85px;text-align:center">Nghỉ</th>
+                                <th>Ghi chú / Vân tay</th>
+                                <th style="width:155px;text-align:right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="att-tbody">
+                            <tr><td colspan="9" class="empty">Đang tải dữ liệu công…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: HỆ THỐNG & BẢO TRÌ -->
+        <section id="view-system" class="view">
+            <div class="panel" style="margin-bottom:18px;border-color:rgba(234,88,12,0.32);">
+                <div class="panelhead" style="margin-bottom:10px;">
+                    <div>
+                        <h3>Chuyển kỳ công sang Tháng mới (An toàn 100% Công thức)</h3>
+                        <p class="sub">Dùng vào đầu tháng mới để xóa trắng dữ liệu nhập của tháng cũ và tự động cập nhật ngày kỳ công mà <b>không cần tạo file Sheet mới</b>, tuyệt đối không làm hỏng công thức VLOOKUP / SUMIFS.</p>
+                    </div>
+                    <button class="btn btn-rollover" onclick="openRolloverModal()">🗓 Chuyển tháng mới…</button>
+                </div>
+                <div class="rollover-warn">
+                    <b>Nguyên tắc bảo toàn công thức:</b>
+                    • <b>Công nhân:</b> Đổi ô <code>BC CONG NHAN!K8</code> &amp; <code>A5</code>, đổi <code>NHAP CONG!M4/T4</code>, chỉ xóa 6 khối cột nhập liệu (<code>D, Q, S, U:AB, AE:AK, AP:AS</code>) — giữ nguyên 100% công thức <code>BC CONG NHAN</code> &amp; <code>NHAP CONG</code>.<br>
+                    • <b>Nhân viên VP:</b> Đổi ô <code>K6</code> trên <code>TANG CA</code> &amp; <code>NGHI PHEP-KL</code>, chỉ xóa vùng ngày <code>K12:AO</code> — giữ nguyên công thức tiêu đề, lịch thứ và cột tổng <code>AP:AS</code>.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Bảo trì &amp; Công cụ Quản trị viên</h3>
+                <div class="settingrow">
+                    <div>
+                        <b>Xóa toàn bộ bộ nhớ đệm (Server + Trình duyệt)</b>
+                        <div class="sub">Dùng khi bạn vừa sửa tay trực tiếp trên Google Sheets và muốn web cập nhật tức thì</div>
+                    </div>
+                    <button class="btn primary" onclick="purgeAllCaches()">↻ Xóa toàn bộ Cache</button>
+                </div>
+                <div class="settingrow">
+                    <div>
+                        <b>Kiểm tra kết nối &amp; phiên bản Backend Apps Script</b>
+                        <div class="sub" id="sys-ping-info">Chưa kiểm tra</div>
+                    </div>
+                    <button class="btn" onclick="runPingCheck()">⚡ Kiểm tra API (Ping)</button>
+                </div>
+                <div class="settingrow">
+                    <div>
+                        <b>Giao diện Sáng / Tối</b>
+                        <div class="sub">Chuyển đổi chế độ hiển thị cho màn hình quản trị</div>
+                    </div>
+                    <button class="btn" onclick="toggleTheme()">◐ Đổi sáng / tối</button>
+                </div>
+                <div class="settingrow">
+                    <div>
+                        <b>Mở nhanh các cổng khác</b>
+                        <div class="sub">Admin có quyền truy cập cả Dashboard Quản lý (PC) và Cổng Công nhân (Mobile)</div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="AppAuth.goToPage('pc')">▦ Dashboard Quản lý</button>
+                        <button class="btn" onclick="AppAuth.goToPage('mobile')">📱 Cổng Công nhân</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>ĐẠI DŨNG • Trung tâm Quản trị Toàn năng (Super Admin)</span>
+            <span id="adm-last-sync">Đang tải dữ liệu…</span>
+        </footer>
+    </main>
+
+    <!-- MODAL THÊM / SỬA TÀI KHOẢN USER -->
+    <dialog id="user-dialog" style="width:min(520px,94vw);">
+        <div class="panelhead">
+            <h3 id="user-dialog-title">Cấp tài khoản User mới</h3>
+            <button class="btn iconbtn" onclick="document.getElementById('user-dialog').close()">×</button>
+        </div>
+        <input type="hidden" id="u-old-code" value="">
+        <div style="display:flex;flex-direction:column;gap:13px;margin:16px 0;">
+            <div class="field">
+                <label>Mã nhân viên <span style="color:red">*</span></label>
+                <div style="display:flex;gap:8px;">
+                    <input type="text" id="u-code" placeholder="Ví dụ: 601736" style="flex:1;">
+                    <button type="button" class="btn" id="btn-hr-lookup" onclick="lookupHrCode()">🔍 Tra từ HR</button>
+                </div>
+                <div class="sub" id="u-hr-hint" style="margin-top:4px;">Bấm "Tra từ HR" để tự động lấy Họ tên &amp; Bộ phận từ DU LIEU NHAN SU.</div>
+            </div>
+            <div class="field">
+                <label>Họ và tên <span style="color:red">*</span></label>
+                <input type="text" id="u-name" placeholder="Nhập họ và tên...">
+            </div>
+            <div class="field">
+                <label>Quyền truy cập (Role) <span style="color:red">*</span></label>
+                <select id="u-role">
+                    <option value="worker">Công nhân (Role = 1) — Vào Mobile cá nhân</option>
+                    <option value="leader">Tổ trưởng (Role = leader) — Chấm/ĐK hộ &amp; In 4 phiếu</option>
+                    <option value="quanly">Quản lý (Role = quanly) — Dashboard PC &amp; Báo cáo</option>
+                    <option value="admin">Quản trị viên (Role = admin) — Toàn năng + Cấp/Xóa User</option>
+                    <option value="office">Nhân viên Văn phòng (Role = 0) — Sheet Nhân viên</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn" onclick="document.getElementById('user-dialog').close()">Hủy</button>
+            <button class="btn primary" id="btn-save-user" onclick="saveUserForm()">Lưu tài khoản</button>
+        </div>
+    </dialog>
+
+    <!-- MODAL SỬA / NHẬP 1 NGÀY CÔNG -->
+    <dialog id="att-dialog" style="width:min(540px,94vw);">
+        <div class="panelhead">
+            <h3 id="att-dialog-title">Chỉnh sửa dữ liệu ngày công</h3>
+            <button class="btn iconbtn" onclick="document.getElementById('att-dialog').close()">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin:16px 0;">
+            <div style="display:flex;gap:10px;">
+                <div class="field" style="flex:1;"><label>Mã NV <span style="color:red">*</span></label><input type="text" id="att-code" placeholder="600007"></div>
+                <div class="field" style="flex:1;"><label>Ngày làm việc <span style="color:red">*</span></label><input type="date" id="att-date"></div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <div class="field" style="flex:1;">
+                    <label>Ca làm việc</label>
+                    <select id="att-ca">
+                        <option value="CA1">Ca 1 (07:30–16:30)</option>
+                        <option value="CA2A">Ca 2A (16:30–00:30)</option>
+                        <option value="CA2B">Ca 2B (18:30–02:30)</option>
+                        <option value="CA3">Ca 3 (23:00–07:00)</option>
+                    </select>
+                </div>
+                <div class="field" style="flex:1;">
+                    <label>Trạng thái nghỉ</label>
+                    <select id="att-leave">
+                        <option value="">Không nghỉ (Đi làm)</option>
+                        <option value="PP">PP — Phép năm cả ngày</option>
+                        <option value="P">P — Phép năm nửa ngày</option>
+                        <option value="KL">KL — Nghỉ không lương</option>
+                        <option value="NL">NL — Nghỉ lễ</option>
+                        <option value="OM">OM — Nghỉ ốm</option>
+                        <option value="CD">CD — Nghỉ chế độ</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <div class="field" style="flex:1;"><label>Giờ Hành chính (HC)</label><input type="number" step="0.5" min="0" max="12" id="att-hc" value="8"></div>
+                <div class="field" style="flex:1;"><label>Giờ Tăng ca (TC)</label><input type="number" step="0.5" min="0" max="16" id="att-tc" value="0"></div>
+            </div>
+            <div class="field"><label>Dự án</label><input type="text" id="att-duan" placeholder="Dự án..."></div>
+            <div class="field"><label>Ghi chú / Nội dung tăng ca</label><input type="text" id="att-note" placeholder="Ghi chú..."></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn" onclick="document.getElementById('att-dialog').close()">Hủy</button>
+            <button class="btn primary" id="btn-save-att" onclick="saveAttendanceForm()">Lưu thay đổi</button>
+        </div>
+    </dialog>
+
+    <!-- MODAL CHUYỂN THÁNG MỚI (AN TOÀN 100% CÔNG THỨC) -->
+    <dialog id="rollover-dialog" style="width:min(580px,94vw);">
+        <div class="panelhead">
+            <div>
+                <h3>Chuyển sang Kỳ công Tháng mới</h3>
+                <p class="sub">Xóa dữ liệu nhập liệu của tháng cũ &amp; tự động nhảy lịch sang tháng mới — giữ nguyên 100% công thức Sheet</p>
+            </div>
+            <button class="btn iconbtn" onclick="document.getElementById('rollover-dialog').close()">×</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin:14px 0;">
+            <div class="rollover-warn">
+                ⚠️ <b>Lưu ý trước khi thực hiện:</b> Hãy chắc chắn bạn đã chốt công / xuất file báo cáo hoặc lưu bản sao tháng cũ trước khi bấm xóa dữ liệu tháng trước. Thao tác này <b>không đụng vào bất kỳ ô công thức nào</b>.
+            </div>
+
+            <div class="field">
+                <label for="rollover-month">Chọn Tháng mới muốn chuyển sang <span style="color:red">*</span></label>
+                <input type="month" id="rollover-month" oninput="updateRolloverConfirmState()">
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <label class="rollover-opt">
+                    <input type="checkbox" id="rollover-worker" checked onchange="updateRolloverConfirmState()">
+                    <div>
+                        <strong>Sheet Công nhân (NHAP CONG + BC CONG NHAN)</strong>
+                        <small>Đổi kỳ <code>BC CONG NHAN!K8</code> &amp; <code>A5</code>, đổi <code>NHAP CONG!M4/T4</code>. Chỉ xóa 6 khối cột nhập liệu (<code>D, Q, S, U:AB, AE:AK, AP:AS</code>) — <b>giữ nguyên 100% công thức</b>.</small>
+                    </div>
+                </label>
+
+                <label class="rollover-opt">
+                    <input type="checkbox" id="rollover-staff" checked onchange="updateRolloverConfirmState()">
+                    <div>
+                        <strong>Sheet Nhân viên VP (TANG CA + NGHI PHEP-KL)</strong>
+                        <small>Đổi kỳ <code>K6</code> trên 2 tab (tiêu đề &amp; thứ tự ngày tự nhảy). Chỉ xóa vùng dữ liệu ngày <code>K12:AO</code> — <b>giữ nguyên 100% công thức cột A:J &amp; AP:AS</b>.</small>
+                    </div>
+                </label>
+
+                <label class="rollover-opt">
+                    <input type="checkbox" id="rollover-vantay" onchange="updateRolloverConfirmState()">
+                    <div>
+                        <strong>Tab VAN TAY (Dữ liệu máy chấm công cũ — Tùy chọn)</strong>
+                        <small>Chỉ xóa dữ liệu thô cột <code>C3:L</code> để chuẩn bị dán vân tay tháng mới — <b>giữ nguyên công thức cột A &amp; B</b>.</small>
+                    </div>
+                </label>
+
+                <label class="rollover-opt">
+                    <input type="checkbox" id="rollover-otlog" onchange="updateRolloverConfirmState()">
+                    <div>
+                        <strong>Sheet Tăng ca &amp; Lý do — NHAP LIỆU (Tùy chọn)</strong>
+                        <small>Xóa các dòng tăng ca cũ nhưng <b>giữ nguyên công thức cột D &amp; L</b>. <i>(Khuyến nghị để trống nếu muốn lưu lại lịch sử tăng ca các tháng cũ.)</i></small>
+                    </div>
+                </label>
+            </div>
+
+            <div class="field">
+                <label for="rollover-confirm">Nhập lại đúng tháng đích (<b id="rollover-confirm-target">2026-12</b>) để mở khóa nút xác nhận <span style="color:red">*</span></label>
+                <input type="text" id="rollover-confirm" placeholder="Ví dụ: 2026-12" autocomplete="off" oninput="updateRolloverConfirmState()">
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn" onclick="document.getElementById('rollover-dialog').close()">Hủy bỏ</button>
+            <button class="btn btn-rollover" id="btn-exec-rollover" onclick="executeMonthRollover()" disabled>🗓 Xác nhận Chuyển tháng mới</button>
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./js/admin.js"></script>
+</body>
+</html>

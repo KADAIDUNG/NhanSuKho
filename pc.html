@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đại Dũng • Quản lý Công &amp; Tăng ca</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style id="dynamic-print-page-style">
+        @page { size: A4 landscape; margin: 10mm; }
+    </style>
+    <link rel="stylesheet" href="./css/pc.css">
+    <script src="./js/config.js"></script>
+    <script src="./js/api-bridge.js"></script>
+</head>
+<body>
+    <div id="shade" onclick="toggleMenu(false)"></div>
+    <aside class="sidebar">
+        <a class="brand" href="#view-dashboard" onclick="switchTab('dashboard');return false">
+            <span class="mark"><img src="https://i.postimg.cc/R0xMB3qC/2d7512c5110ec683033577cf2fc1e473.png" alt="Logo"></span>
+            <span>ĐẠI DŨNG<small>KHỐI CÔNG NHÂN</small></span>
+        </a>
+        <div class="navlabel">KHÔNG GIAN QUẢN LÝ</div>
+        <nav class="nav">
+            <button data-tab="dashboard" class="active" onclick="switchTab('dashboard')"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span> Tổng quan</button>
+            <button data-tab="hr" onclick="switchTab('hr')"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Hồ sơ nhân sự</button>
+            <button data-tab="report" onclick="switchTab('report')"><span class="nav-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span> Công &amp; tăng ca</button>
+            <button data-tab="matrix" onclick="switchTab('matrix')"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span> Lịch công &amp; tăng ca</button>
+            <button data-tab="forms" onclick="switchTab('forms')"><span class="nav-ico"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span> Danh sách phiếu</button>
+            <button data-tab="settings" onclick="switchTab('settings')"><span class="nav-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> Tùy chỉnh</button>
+            <div class="navlabel">LIÊN KẾT NHANH</div>
+            <a id="link-admin-console" href="admin.html" onclick="AppAuth.goToPage('admin');return false;" style="display:none;color:#fde68a;"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> Quản trị Admin Toàn năng</a>
+            <a id="link-worker-sheet" href="https://docs.google.com/spreadsheets/d/1npqWvxziAVYe08SSJ_W6sfAW3aXbjYYQ6l0vFtgPwXY/edit?gid=1091352082#gid=1091352082" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span> Sheet Công nhân ↗</a>
+            <a id="link-staff-sheet" href="https://docs.google.com/spreadsheets/d/17xyy-zizqOSrUPRibAESimbZM5RlhLVql6mmbKic3mk/edit?gid=638945693#gid=638945693" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span> Sheet Nhân viên ↗</a>
+            <a id="link-ot-sheet" href="https://docs.google.com/spreadsheets/d/1_VlDTuHgBzQhaIWAQJp5OodqHwpPUpSIUtZu4K41hzA/edit?gid=514599121#gid=514599121" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span> Sheet Tăng ca &amp; Lý do ↗</a>
+            <a id="link-user-sheet" href="https://docs.google.com/spreadsheets/d/1GYvJQu8Y4yeRFcPSrsO3g0q3dklBTdioLnlxfjfoaxY/edit?gid=0#gid=0" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span> Sheet Tài khoản ↗</a>
+            <a href="mobile.html" onclick="AppAuth.goToPage('mobile');return false;"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span> Giao diện Mobile</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <b>Khối Công nhân • Nhà máy VT</b>
+            Đồng bộ trực tiếp NHAP CONG, BC CONG NHAN &amp; VAN TAY.
+            <div style="margin-top:12px;color:var(--red)">ĐẠI DŨNG • VŨNG TÀU</div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="actions">
+                <button class="btn iconbtn mobilemenu" onclick="toggleMenu()" aria-label="Mở menu">☰</button>
+                <div>
+                    <div class="breadcrumb" id="pc-breadcrumb">Workspace / Khối Công nhân</div>
+                    <h2 id="page-title">Bảng tổng quan</h2>
+                </div>
+            </div>
+            <div class="actions">
+                <div class="scope-pill-wrap" role="tablist" aria-label="Chuyển đổi khối dữ liệu">
+                    <button type="button" id="scope-btn-worker" class="scope-pill-btn active" onclick="switchScope('worker')">Công nhân</button>
+                    <button type="button" id="scope-btn-staff" class="scope-pill-btn" onclick="switchScope('staff')">Nhân viên VP</button>
+                </div>
+                <button class="btn btn-attendance" id="btn-top-cc" onclick="openBulkCCModal()">✓ Chấm công hàng loạt</button>
+                <button class="btn btn-overtime" onclick="openBulkOTModal()">+ Đăng ký Tăng ca</button>
+                <button class="btn iconbtn" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện sáng tối">◐</button>
+                <div class="avatar" id="admin-avatar">AD</div>
+                <div class="adminlabel">
+                    <b id="admin-name">Quản lý</b>
+                    <div class="sub" id="admin-id"></div>
+                </div>
+                <button class="btn iconbtn" onclick="if(confirm('Bạn có chắc muốn đăng xuất?')) AppAuth.logout()" aria-label="Đăng xuất" title="Đăng xuất">↪</button>
+            </div>
+        </header>
+
+        <div id="demo-notice" class="notice" hidden>Chế độ xem thử (Demo) • Dữ liệu bên dưới là mẫu mô phỏng theo đúng cấu trúc Sheet Công nhân. Cấu hình <code>GAS_API_URL</code> trong <code>js/config.js</code> để dùng dữ liệu thật.</div>
+        <div id="error-notice" class="notice" role="alert" hidden></div>
+
+        <div class="greeting">
+            <div>
+                <div class="hero-kicker">WORKER CONTROL CENTER • VŨNG TÀU</div>
+                <h1 id="welcome-title">Quản lý công &amp; tăng ca Khối Công nhân.</h1>
+                <p id="welcome-text">Theo dõi 4 ca làm việc (CA1/CA2A/CA2B/CA3), nghỉ phép, vân tay và xuất 4 biểu mẫu chuẩn trên một giao diện.</p>
+            </div>
+            <div class="chip" id="date-chip"></div>
+        </div>
+
+        <div class="printheading">
+            <img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng" style="height:45px;margin-bottom:8px">
+            <div><b>ĐẠI DŨNG VŨNG TÀU — BẢNG CÔNG &amp; TĂNG CA KHỐI CÔNG NHÂN</b></div>
+            <div id="print-caption"></div>
+        </div>
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stathead"><span id="stat-cc-label">Lượt chấm công hôm nay</span><span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+                    <strong id="stat-cc">—</strong><small id="stat-cc-sub">Theo ghi nhận từ NHAP CONG</small>
+                </div>
+                <div class="stat">
+                    <div class="stathead"><span id="stat-tc-label">Lượt đăng ký tăng ca</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span></div>
+                    <strong id="stat-tc">—</strong><small id="stat-tc-sub">Ghi nhận trong ngày</small>
+                </div>
+                <div class="stat">
+                    <div class="stathead"><span>Tổng hồ sơ nhân sự</span><span><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span></div>
+                    <strong id="stat-hr">—</strong><small>Danh sách đang quản lý</small>
+                </div>
+                <div class="stat">
+                    <div class="stathead"><span>Đang làm việc</span><span><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span></div>
+                    <strong id="stat-active">—</strong><small>Theo trạng thái nhân sự</small>
+                </div>
+            </div>
+            <div class="columns">
+                <div class="panel">
+                    <div class="panelhead">
+                        <div>
+                            <h3>Nhịp làm việc</h3>
+                            <p class="sub">Số lượt theo ngày trong lịch sử đã tải</p>
+                        </div>
+                        <select id="chart-type" onchange="renderCharts()" style="width:155px">
+                            <option value="all">Tất cả lượt</option>
+                            <option value="Chấm Công">Chấm Công</option>
+                            <option value="Tăng Ca">Tăng Ca</option>
+                        </select>
+                    </div>
+                    <div class="bars" id="activity-chart"></div>
+                    <div class="legend"><i></i> Tối đa 7 ngày có ghi nhận gần nhất</div>
+                </div>
+                <div class="panel">
+                    <h3>Công nhân theo tổ / bộ phận</h3>
+                    <p class="sub" style="margin-bottom:18px">Phân bổ từ bảng BC CONG NHAN</p>
+                    <div id="department-chart"></div>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Lịch sử ghi nhận (NHAP CONG &amp; LOG_TANG_CA)</h3>
+                        <p class="sub" id="history-description">Tra cứu nhanh chấm công, tăng ca, nghỉ phép và vân tay</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="exportData('dashboard')">↓ Xuất CSV</button>
+                        <button class="btn" onclick="printView()">▤ In</button>
+                        <button id="refresh-dashboard" class="btn primary" onclick="loadDashboardData(true)">↻ Làm mới</button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="field search">
+                        <label for="search-log">Tìm kiếm</label>
+                        <input id="search-log" placeholder="Mã NV, tên, nội dung tăng ca, vân tay…" oninput="filterLogs()">
+                    </div>
+                    <div class="field">
+                        <label for="log-type">Phân loại</label>
+                        <select id="log-type" onchange="filterLogs()">
+                            <option value="">Tất cả</option>
+                            <option value="Chấm Công">Chấm Công</option>
+                            <option value="Tăng Ca">Tăng Ca</option>
+                            <option value="Nghỉ phép">Nghỉ phép</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="log-from">Từ ngày</label>
+                        <input type="date" id="log-from" onchange="filterLogs()">
+                    </div>
+                    <div class="field">
+                        <label for="log-to">Đến ngày</label>
+                        <input type="date" id="log-to" onchange="filterLogs()">
+                    </div>
+                    <button class="btn" onclick="resetFilters('dashboard')">Đặt lại</button>
+                </div>
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><button onclick="sortTable('dashboard','ngayIso')">Ngày ↕</button></th>
+                                <th><button onclick="sortTable('dashboard','maNV')">Mã NV ↕</button></th>
+                                <th><button onclick="sortTable('dashboard','hoTen')">Họ &amp; tên ↕</button></th>
+                                <th>Phân loại</th>
+                                <th>Chi tiết (Ca / Giờ)</th>
+                                <th>Ghi chú / Vân tay / Công việc</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+                <div id="log-pager" class="pager"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: HR -->
+        <section id="view-hr" class="view">
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Danh sách công nhân</h3>
+                        <p class="sub">Nguồn từ BC CONG NHAN &amp; DU LIEU NHAN SU • Bấm “Chi tiết” để xem hồ sơ hoặc tra cứu công</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="exportData('hr')">↓ Xuất CSV</button>
+                        <button class="btn" onclick="printView()">▤ In</button>
+                        <button id="refresh-hr" class="btn primary" onclick="loadDashboardData(true)">↻ Làm mới</button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="field search">
+                        <label for="search-hr">Tìm công nhân</label>
+                        <input id="search-hr" placeholder="Tên, mã NV, tổ nhóm, vị trí…" oninput="filterHR()">
+                    </div>
+                    <div class="field">
+                        <label for="hr-department">Xưởng / Phòng</label>
+                        <select id="hr-department" onchange="filterHR()">
+                            <option value="">Tất cả Xưởng / Phòng</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="hr-status">Trạng thái</label>
+                        <select id="hr-status" onchange="filterHR()">
+                            <option value="">Tất cả</option>
+                            <option value="active">Đang làm việc</option>
+                            <option value="off">Nghỉ việc</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="resetFilters('hr')">Đặt lại</button>
+                </div>
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><button onclick="sortTable('hr','maNV')">Mã NV ↕</button></th>
+                                <th><button onclick="sortTable('hr','hoTen')">Họ &amp; tên ↕</button></th>
+                                <th>Xưởng / Phòng</th>
+                                <th>Tổ / Nhóm</th>
+                                <th>Vị trí</th>
+                                <th>Trạng thái</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="hr-body"></tbody>
+                    </table>
+                </div>
+                <div id="hr-pager" class="pager"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: REPORT -->
+        <section id="view-report" class="view">
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Bảng tổng hợp công &amp; tăng ca công nhân</h3>
+                        <p class="sub">Tổng hợp tự động từ NHAP CONG (ngày công hành chính, giờ tăng ca thường/CN, phép và công cơm)</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="exportOverviewCSV()">↓ Xuất CSV tổng hợp</button>
+                        <button class="btn" onclick="printView()">▤ In bảng tổng hợp</button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="field" style="min-width:160px;max-width:180px;">
+                        <label for="report-month">Tháng báo cáo</label>
+                        <input id="report-month" type="month" onchange="loadMonthlyData(this.value)">
+                    </div>
+                    <button class="btn" style="min-height:40px;padding:0 12px;" onclick="shiftReportMonth(-1)" title="Tháng trước">←</button>
+                    <button class="btn" style="min-height:40px;padding:0 12px;" onclick="shiftReportMonth(1)" title="Tháng sau">→</button>
+                    <div class="field search">
+                        <label for="overview-search">Tìm kiếm công nhân</label>
+                        <input id="overview-search" placeholder="Mã NV, họ tên, vị trí..." oninput="filterOverview()">
+                    </div>
+                    <div class="field" style="min-width:160px;max-width:180px;">
+                        <label for="overview-dept">Xưởng / Phòng</label>
+                        <select id="overview-dept" onchange="filterOverview()">
+                            <option value="">Tất cả</option>
+                        </select>
+                    </div>
+                    <div class="field" style="min-width:160px;max-width:180px;">
+                        <label for="overview-ot-filter">Lọc tăng ca</label>
+                        <select id="overview-ot-filter" onchange="filterOverview()">
+                            <option value="all">Tất cả công nhân</option>
+                            <option value="has-ot">Có tăng ca (&gt; 0h)</option>
+                            <option value="ge-40">Tăng ca cao (&ge; 40h)</option>
+                            <option value="no-ot">Không tăng ca (0h)</option>
+                        </select>
+                    </div>
+                    <button id="lookup-report" class="btn primary" style="min-height:40px;" onclick="loadMonthlyData(document.getElementById('report-month').value)">↻ Tải dữ liệu</button>
+                </div>
+
+                <div class="stats" style="margin-bottom:20px;">
+                    <div class="stat">
+                        <div class="stathead"><span>Tổng ngày công đi làm</span><span>✓</span></div>
+                        <strong id="rep-tong-ngaycong">—</strong><small>Toàn bộ công nhân trong tháng</small>
+                    </div>
+                    <div class="stat">
+                        <div class="stathead"><span>Tổng giờ tăng ca</span><span>◷</span></div>
+                        <strong id="rep-tong-giotc" style="color:var(--orange)">—</strong><small>Giờ thường + CN/Lễ</small>
+                    </div>
+                    <div class="stat">
+                        <div class="stathead"><span>Công nhân có công / TC</span><span>♙</span></div>
+                        <strong id="rep-so-nv-cocong">—</strong><small>Nhân sự thực tế ghi nhận</small>
+                    </div>
+                    <div class="stat">
+                        <div class="stathead"><span>Tăng ca &ge; 40 giờ</span><span>⚖</span></div>
+                        <strong id="rep-so-nv-40h" style="color:var(--red)">—</strong><small>Cần lập đơn giải trình</small>
+                    </div>
+                </div>
+
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:50px">STT</th>
+                                <th style="width:95px">Mã NV</th>
+                                <th style="width:190px">Họ &amp; tên</th>
+                                <th>Tổ / Vị trí</th>
+                                <th style="width:110px;text-align:center">Ngày công</th>
+                                <th style="width:95px;text-align:center">TC Thường</th>
+                                <th style="width:95px;text-align:center">TC CN/Lễ</th>
+                                <th style="width:110px;text-align:center">Tổng giờ TC</th>
+                                <th style="width:90px;text-align:center">Công cơm</th>
+                                <th style="width:90px;text-align:center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overview-table-body">
+                            <tr><td colspan="10" class="empty">Đang tải dữ liệu tổng hợp…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: MATRIX -->
+        <section id="view-matrix" class="view">
+            <div class="panel">
+                <div class="panelhead">
+                    <div>
+                        <h3>Lịch công &amp; tăng ca trực quan (Ma trận BC CONG NHAN)</h3>
+                        <p class="sub">Theo dõi giờ hành chính, giờ tăng ca, ngày nghỉ phép và vân tay từng ngày trong tháng</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn" onclick="exportOverviewCSV()">↓ Xuất CSV</button>
+                        <button class="btn" onclick="printView()">▤ In lịch</button>
+                        <button class="btn primary" onclick="loadMonthlyData(document.getElementById('matrix-month').value)">↻ Tải lại</button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <div class="field" style="min-width:160px;max-width:180px;">
+                        <label for="matrix-month">Tháng hiển thị</label>
+                        <input id="matrix-month" type="month" onchange="loadMonthlyData(this.value)">
+                    </div>
+                    <button class="btn" style="min-height:40px;padding:0 12px;" onclick="shiftReportMonth(-1)" title="Tháng trước">←</button>
+                    <button class="btn" style="min-height:40px;padding:0 12px;" onclick="shiftReportMonth(1)" title="Tháng sau">→</button>
+                    <div class="field search">
+                        <label for="matrix-search">Tìm kiếm công nhân</label>
+                        <input id="matrix-search" placeholder="Mã NV, họ tên, vị trí..." oninput="filterMatrix()">
+                    </div>
+                    <div class="field" style="min-width:160px;max-width:180px;">
+                        <label for="matrix-dept">Xưởng / Phòng</label>
+                        <select id="matrix-dept" onchange="filterMatrix()">
+                            <option value="">Tất cả</option>
+                        </select>
+                    </div>
+                    <div class="field" style="min-width:160px;max-width:180px;">
+                        <label for="matrix-ot-filter">Chế độ xem</label>
+                        <select id="matrix-ot-filter" onchange="filterMatrix()">
+                            <option value="all">Tất cả công nhân</option>
+                            <option value="has-ot">Chỉ ai có tăng ca (&gt; 0h)</option>
+                            <option value="ge-40">Tăng ca cao (&ge; 40h)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="matrix-legend-bar">
+                    <div class="legend-group"><span class="legend-badge hc">8h</span><span class="legend-label">Hành chính (HC)</span></div>
+                    <div class="legend-group"><span class="legend-badge tc">+2h</span><span class="legend-label">Tăng ca (Rê chuột xem chi tiết)</span></div>
+                    <div class="legend-group"><span class="legend-badge leave">PP</span><span class="legend-label">Nghỉ phép / Lễ / KL</span></div>
+                    <div class="legend-group"><span class="legend-indicator sunday"></span><span class="legend-label">Chủ Nhật</span></div>
+                    <div class="legend-group"><span class="legend-indicator today"></span><span class="legend-label">Hôm nay</span></div>
+                    <div class="legend-tip">💡 <i>Cố định cột STT &amp; Công nhân khi cuộn ngang</i></div>
+                </div>
+
+                <div class="matrix-wrap">
+                    <table class="matrix-table">
+                        <thead id="matrix-thead"><tr><th>Đang nạp dữ liệu lịch...</th></tr></thead>
+                        <tbody id="matrix-tbody"><tr><td class="empty">Đang tải bảng công trực quan…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: FORMS -->
+        <section id="view-forms" class="view">
+            <div id="pc-forms-selector" class="pc-form-subview active">
+                <div class="panel">
+                    <div class="panelhead">
+                        <div>
+                            <h3>Danh sách các loại phiếu xuất &amp; in ấn</h3>
+                            <p class="sub">Bấm chọn mẫu phiếu để trích xuất dữ liệu Khối Công nhân, chỉnh sửa trực tiếp và in ấn</p>
+                        </div>
+                    </div>
+                    <div class="pc-form-grid">
+                        <div class="pc-form-card card-1" onclick="openPCFormType('ot15')">
+                            <div>
+                                <div class="pc-form-head"><div class="pc-form-icon">▤</div><span class="badge ot">Mẫu 1 • A4 Ngang (15 cột)</span></div>
+                                <h4 class="pc-form-title">1. Bảng Yêu Cầu &amp; Chấm Công Làm Ngoài Giờ</h4>
+                                <p class="pc-form-desc">Biểu mẫu <b>WORKING OVERTIME REQUEST &amp; RECORD FORM</b> (15 cột) trích xuất toàn bộ công nhân tăng ca theo ngày.</p>
+                            </div>
+                            <div class="pc-form-cta">Mở bảng yêu cầu 15 cột →</div>
+                        </div>
+
+                        <div class="pc-form-card card-2" onclick="openPCFormType('xnc')">
+                            <div>
+                                <div class="pc-form-head"><div class="pc-form-icon">✓</div><span class="badge">Mẫu 2 • A4 Dọc</span></div>
+                                <h4 class="pc-form-title">2. Giấy Xác Nhận Ngày Công</h4>
+                                <p class="pc-form-desc">Đơn đề nghị Ban Giám đốc &amp; Phòng HCNS xác nhận ngày đi làm thực tế (Giờ vào, Giờ ra, Lý do, Bằng chứng).</p>
+                            </div>
+                            <div class="pc-form-cta" style="color:var(--green)">Mở giấy xác nhận công →</div>
+                        </div>
+
+                        <div class="pc-form-card card-3" onclick="openPCFormType('giaitrinh')">
+                            <div>
+                                <div class="pc-form-head"><div class="pc-form-icon">⚖</div><span class="badge" style="background:#dbeafe;color:#1e40af">Mẫu 3 • A4 Dọc</span></div>
+                                <h4 class="pc-form-title">3. Đơn Giải Trình Tăng Ca Trên 40 Giờ</h4>
+                                <p class="pc-form-desc">Tổng hợp danh sách công nhân có tổng số giờ tăng ca trên 40 giờ trong tháng (tách Ngày thường &amp; CN/Lễ) trình BTGĐ.</p>
+                            </div>
+                            <div class="pc-form-cta" style="color:#2563eb">Mở đơn giải trình →</div>
+                        </div>
+
+                        <div class="pc-form-card card-4" onclick="openPCFormType('canhan')">
+                            <div>
+                                <div class="pc-form-head"><div class="pc-form-icon">◷</div><span class="badge" style="background:#fef3c7;color:#b45309">Mẫu 4 • A4 Dọc</span></div>
+                                <h4 class="pc-form-title">4. Bảng Tính Tăng Ca Cá Nhân (Theo Tháng)</h4>
+                                <p class="pc-form-desc">Xuất phiếu bảng tính tăng ca chi tiết từng ngày trong tháng cho từng công nhân cụ thể để kiểm tra và ký xác nhận.</p>
+                            </div>
+                            <div class="pc-form-cta" style="color:#d97706">Mở bảng tăng ca cá nhân →</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBVIEW 1: 15 CỘT -->
+            <div id="pc-subview-ot15" class="pc-form-subview">
+                <div class="panel">
+                    <div class="panelhead">
+                        <div class="actions">
+                            <button class="btn" onclick="backToPCFormList()">← Danh sách phiếu</button>
+                            <div>
+                                <h3>1. Bảng Yêu Cầu &amp; Chấm Công Làm Ngoài Giờ (Mẫu 15 Cột)</h3>
+                                <p class="sub">WORKING OVERTIME REQUEST &amp; RECORD FORM — Khổ A4 Ngang</p>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn primary" id="btn-pc-print-ot" onclick="printAdminOTSheet()">▤ Chốt Số Liệu &amp; In Phiếu (A4 Ngang)</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <div class="field"><label for="pc-ot-date">Ngày làm ngoài giờ</label><input type="date" id="pc-ot-date"></div>
+                        <div class="field"><label for="pc-ot-group">Group / Tổ nhóm</label><input type="text" id="pc-ot-group" value="BỘ PHẬN KHO - VẬN CHUYỂN"></div>
+                        <div class="field"><label for="pc-ot-section">Section / Bộ phận</label><input type="text" id="pc-ot-section" value="KHO VẬN"></div>
+                        <div class="field"><label for="pc-ot-dept">Department / Phòng ban</label><input type="text" id="pc-ot-dept" value="KHO VẬN"></div>
+                        <button class="btn primary" id="btn-pc-load-ot" onclick="loadAdminOTForm()">Kéo danh sách →</button>
+                    </div>
+                    <div class="filters" style="margin-top:-8px;">
+                        <div class="field"><label for="pc-sign-suggest">Người đề nghị</label><input type="text" id="pc-sign-suggest" value="NGUYỄN THỊ CẨM LY"></div>
+                        <div class="field"><label for="pc-sign-check">Người kiểm tra</label><input type="text" id="pc-sign-check" value="" placeholder="Để trống nếu ký tay"></div>
+                        <div class="field"><label for="pc-sign-head">Trưởng phòng/Xưởng</label><input type="text" id="pc-sign-head" value="TRỊNH VĂN HƯNG"></div>
+                        <div class="field"><label for="pc-sign-bod">BGĐ Nhà máy</label><input type="text" id="pc-sign-bod" value="ĐƯỜNG PHÚC LỢI"></div>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STT</th><th>Mã NV</th><th>Họ tên</th><th>Project</th><th>Cost Center</th><th>Ngày</th>
+                                    <th>Đề nghị Từ</th><th>Đề nghị Đến</th><th>Thực tế Từ</th><th>Thực tế Đến</th>
+                                    <th>Tổng giờ</th><th>Ca đêm</th><th>Lý do làm ngoài giờ</th><th>Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pc-ot-tbody"><tr><td colspan="14" class="empty">Chọn ngày và bấm "Kéo danh sách →" để xem trước bảng in.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBVIEW 2: GIẤY XÁC NHẬN NGÀY CÔNG -->
+            <div id="pc-subview-xnc" class="pc-form-subview">
+                <div class="panel">
+                    <div class="panelhead">
+                        <div class="actions">
+                            <button class="btn" onclick="backToPCFormList()">← Danh sách phiếu</button>
+                            <div>
+                                <h3>2. Giấy Xác Nhận Ngày Công</h3>
+                                <p class="sub">Đơn đề nghị Ban Giám đốc &amp; Phòng HCNS xác nhận ngày đi làm thực tế — Khổ A4 Dọc</p>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn" onclick="addPCXncRow()">+ Thêm dòng ngày</button>
+                            <button class="btn primary" onclick="printPCGiayXacNhanCong()">▤ In Giấy Xác Nhận Công (A4 Dọc)</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <div class="field search">
+                            <label for="pc-xnc-emp-pick">Chọn nhanh công nhân</label>
+                            <input id="pc-xnc-emp-pick" list="employeeOptions" placeholder="Gõ mã hoặc tên công nhân..." oninput="onPickXncEmployee(this.value)">
+                            <datalist id="employeeOptions"></datalist>
+                        </div>
+                        <div class="field"><label for="pc-xnc-hoten">Tên tôi là</label><input type="text" id="pc-xnc-hoten" value=""></div>
+                        <div class="field"><label for="pc-xnc-chucvu">Chức vụ</label><input type="text" id="pc-xnc-chucvu" value="CÔNG NHÂN"></div>
+                        <div class="field"><label for="pc-xnc-bophan">Bộ phận</label><input type="text" id="pc-xnc-bophan" value="PHÒNG KHO"></div>
+                    </div>
+                    <div class="filters" style="margin-top:-8px;">
+                        <div class="field"><label for="pc-xnc-header-date">Ngày tháng góc phải trên</label><input type="text" id="pc-xnc-header-date" value="Vũng Tàu, ngày .......... tháng.......... năm ......."></div>
+                        <div class="field"><label for="pc-xnc-sign-date">Ngày tháng xác nhận</label><input type="text" id="pc-xnc-sign-date"></div>
+                        <div class="field"><label for="pc-xnc-sign1">Người đề nghị</label><input type="text" id="pc-xnc-sign1" value=""></div>
+                        <div class="field"><label for="pc-xnc-sign2">Trưởng Phòng ban</label><input type="text" id="pc-xnc-sign2" value="TRỊNH VĂN HƯNG"></div>
+                        <div class="field"><label for="pc-xnc-sign3">Giám đốc nhà máy</label><input type="text" id="pc-xnc-sign3" value="ĐƯỜNG PHÚC LỢI"></div>
+                        <div class="field"><label for="pc-xnc-sign4">Ban Tổng giám đốc</label><input type="text" id="pc-xnc-sign4" value=""></div>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:50px">STT</th><th style="width:155px">Ngày làm việc</th><th style="width:100px">Thứ</th>
+                                    <th style="width:115px">Giờ vào</th><th style="width:115px">Giờ ra</th>
+                                    <th>Lý do cần xác nhận</th><th>Bằng chứng</th><th style="width:60px">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pc-xnc-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBVIEW 3: ĐƠN GIẢI TRÌNH > 40H -->
+            <div id="pc-subview-giaitrinh" class="pc-form-subview">
+                <div class="panel">
+                    <div class="panelhead">
+                        <div class="actions">
+                            <button class="btn" onclick="backToPCFormList()">← Danh sách phiếu</button>
+                            <div>
+                                <h3>3. Đơn Giải Trình Tăng Ca Trên 40 Giờ</h3>
+                                <p class="sub">Tổng hợp công nhân có tổng giờ tăng ca trên 40 giờ trong tháng — Khổ A4 Dọc</p>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn" onclick="addPCGiaiTrinhRow()">+ Thêm dòng</button>
+                            <button class="btn primary" onclick="printPCDonGiaiTrinh()">▤ In Đơn Giải Trình (A4 Dọc)</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <div class="field"><label for="pc-gt-month">Tháng giải trình</label><input type="month" id="pc-gt-month"></div>
+                        <div class="field">
+                            <label for="pc-gt-min">Mức giờ tăng ca lọc</label>
+                            <select id="pc-gt-min">
+                                <option value="40" selected>Từ 40 giờ trở lên (&ge; 40h)</option>
+                                <option value="0">Tất cả có tăng ca (&gt; 0h)</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="pc-gt-header-date">Dòng ngày tháng góc phải</label><input type="text" id="pc-gt-header-date"></div>
+                        <div class="field search"><label for="pc-gt-noidung">Nội dung giải trình thêm</label><input type="text" id="pc-gt-noidung" placeholder="Để trống sẽ hiện dòng mặc định"></div>
+                        <button class="btn primary" id="btn-pc-load-gt" onclick="loadPCGiaiTrinhData()">Tổng hợp từ Sheet →</button>
+                    </div>
+                    <div class="filters" style="margin-top:-8px;">
+                        <div class="field"><label for="pc-gt-sign1">Người lập</label><input type="text" id="pc-gt-sign1" value="Nguyễn Thị Cẩm Ly"></div>
+                        <div class="field"><label for="pc-gt-sign2">Trưởng Bộ phận</label><input type="text" id="pc-gt-sign2" value="Trịnh Văn Hưng"></div>
+                        <div class="field"><label for="pc-gt-sign3">Giám đốc Nhà máy</label><input type="text" id="pc-gt-sign3" value="Đường Phúc Lợi"></div>
+                        <div class="field"><label for="pc-gt-sign4">Phê duyệt</label><input type="text" id="pc-gt-sign4" value="Nguyễn Thị Hồng Liên"></div>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:50px">STT</th><th style="width:105px">MSNV</th><th style="width:180px">Họ và Tên</th>
+                                    <th style="width:200px">Vị trí</th><th>Lý do tăng ca</th>
+                                    <th style="width:95px">Giờ thường</th><th style="width:95px">Giờ CN+Lễ</th><th style="width:95px">Tổng giờ</th><th style="width:60px">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pc-gt-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBVIEW 4: TĂNG CA CÁ NHÂN -->
+            <div id="pc-subview-canhan" class="pc-form-subview">
+                <div class="panel">
+                    <div class="panelhead">
+                        <div class="actions">
+                            <button class="btn" onclick="backToPCFormList()">← Danh sách phiếu</button>
+                            <div>
+                                <h3>4. Bảng Tính Tăng Ca Cá Nhân (Theo Tháng)</h3>
+                                <p class="sub">Trích xuất và in phiếu tăng ca cá nhân theo tháng — Khổ A4 Dọc</p>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn primary" id="btn-pc-print-cn" onclick="printPCCaNhanSheet()">▤ Chốt Số Liệu &amp; In Phiếu (A4 Dọc)</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <div class="field search"><label for="pc-cn-emp">Chọn công nhân</label><input id="pc-cn-emp" list="employeeOptions" placeholder="Nhập mã hoặc tên công nhân..." oninput="onPickCnEmployee(this.value)"></div>
+                        <div class="field"><label for="pc-cn-month">Tháng xuất phiếu</label><input type="month" id="pc-cn-month"></div>
+                        <div class="field"><label for="pc-cn-vitri">Vị trí hiển thị</label><input type="text" id="pc-cn-vitri" value="Công nhân"></div>
+                        <div class="field"><label for="pc-cn-phong">Phòng ban hiển thị</label><input type="text" id="pc-cn-phong" value="PHÒNG KHO"></div>
+                        <button class="btn primary" id="btn-pc-load-cn" onclick="loadPCCaNhanData()">Kéo dữ liệu →</button>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr><th>Ngày</th><th>Thứ</th><th>Nội dung công việc</th><th>Từ giờ</th><th>Đến giờ</th><th>Giờ thường</th><th>Giờ CN/Lễ</th></tr>
+                            </thead>
+                            <tbody id="pc-cn-tbody"><tr><td colspan="7" class="empty">Chọn công nhân, tháng và bấm "Kéo dữ liệu →" để xem trước.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: SETTINGS -->
+        <section id="view-settings" class="view">
+            <div class="panel">
+                <h3>Tùy chỉnh không gian làm việc</h3>
+                <div class="settingrow">
+                    <div><b>Giao diện</b><div class="sub">Chọn giao diện sáng hoặc tối</div></div>
+                    <button class="btn" onclick="toggleTheme()">◐ Đổi sáng / tối</button>
+                </div>
+                <div class="settingrow">
+                    <div><b>Số dòng mỗi trang</b><div class="sub">Áp dụng cho bảng lịch sử và danh sách công nhân</div></div>
+                    <select id="setting-size" onchange="setSize(this.value)">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <div class="settingrow">
+                    <div><b>Tự động làm mới tổng quan</b><div class="sub">Chỉ chạy khi bạn đang mở tab Tổng quan</div></div>
+                    <select id="auto-refresh" onchange="setRefresh(this.value)">
+                        <option value="0">Tắt</option>
+                        <option value="60">Mỗi 1 phút</option>
+                        <option value="300">Mỗi 5 phút</option>
+                    </select>
+                </div>
+                <div class="settingrow">
+                    <div><b>Đồng bộ lần gần nhất</b><div class="sub" id="sync-detail">Chưa đồng bộ</div></div>
+                    <button class="btn primary" onclick="refreshAll()">↻ Đồng bộ dữ liệu</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>ĐẠI DŨNG • Cổng quản lý công &amp; tăng ca Khối Công nhân</span>
+            <span id="last-sync">Đang tải dữ liệu…</span>
+        </footer>
+    </main>
+
+    <!-- TEMPLATES IN ẤN (4 MẪU CHUẨN) -->
+    <div id="pc-print-ot15" class="pc-print-template">
+        <div class="admin-ot-banner"><img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng" style="width:100%;max-height:78px;object-fit:contain;display:block;"></div>
+        <div class="admin-ot-title">WORKING OVERTIME REQUEST &amp; RECORD FORM/BẢNG YÊU CẦU &amp; CHẤM CÔNG LÀM NGOÀI GIỜ</div>
+        <table class="admin-ot-meta">
+            <tr>
+                <td style="width:38%;text-align:left;">Group/<i>Tổ nhóm</i>: <span id="pc-pr-group"></span></td>
+                <td style="width:32%;text-align:center;">Section/<i>Bộ phận</i>: <span id="pc-pr-section"></span></td>
+                <td style="width:30%;text-align:right;">Department/<i>Phòng ban</i>: <span id="pc-pr-dept"></span></td>
+            </tr>
+        </table>
+        <table class="admin-ot-table">
+            <thead>
+                <tr>
+                    <th rowspan="3" style="width:28px;">No/<br><i>STT</i></th>
+                    <th rowspan="3" style="width:58px;">ID.code/<br><i>Mã NV</i></th>
+                    <th rowspan="3" style="width:145px;">Employee's name/<br><i>Họ tên nhân viên</i></th>
+                    <th colspan="5">Over time proposal/<i>Đề nghị làm ngoài giờ</i></th>
+                    <th colspan="4">Actual OT/ <i>Xác nhận số giờ thực tế làm</i></th>
+                    <th rowspan="3" style="width:185px;">Reasons OT/<i>Lý do làm ngoài giờ</i></th>
+                    <th rowspan="3" style="width:68px;">overtime day</th>
+                    <th rowspan="3" style="width:82px;">Verified by HRD<br><i>PHCNS xác nhận</i></th>
+                </tr>
+                <tr>
+                    <th colspan="2">Project &amp; Cost Center<br><i>Dự án&amp;Mã CV</i></th>
+                    <th rowspan="2" style="width:68px;">Date<br><i>Ngày</i></th>
+                    <th colspan="2">Time / thời gian</th>
+                    <th colspan="3">Confirmed by Section/<i>Xác nhận<br>từ bộ phận</i></th>
+                    <th rowspan="2" style="width:68px;font-weight:normal;font-size:8pt;"><b>(Tick if working at night shift/</b><i>Ghi rõ nếu làm ca đêm</i><b>)</b></th>
+                </tr>
+                <tr>
+                    <th style="width:48px;">Project</th><th style="width:54px;">Cost<br>Center<br>dự án</th>
+                    <th style="width:34px;"><div class="vertical-th">From/<i>Từ</i></div></th>
+                    <th style="width:34px;"><div class="vertical-th">To/<i>Đến</i></div></th>
+                    <th style="width:34px;"><div class="vertical-th">From/<i>Từ</i></div></th>
+                    <th style="width:34px;"><div class="vertical-th">To/<i>Đến</i></div></th>
+                    <th style="width:40px;"><div class="vertical-th">Total/<br><i>Tổng giờ</i></div></th>
+                </tr>
+                <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+            </thead>
+            <tbody id="pc-pr-tbody"></tbody>
+        </table>
+        <table class="admin-ot-sign">
+            <tr>
+                <td style="width:22%;text-align:left;"><b>Suggested by /</b><br><i>Người đề nghị:</i></td>
+                <td style="width:18%;text-align:left;"><b>Checked by/</b><br><i>Người kiểm tra</i></td>
+                <td style="width:30%;text-align:center;"><b>Approved by Department Head/</b><br><i>Trưởng phòng/Trưởng xưởng phê duyệt:</i></td>
+                <td style="width:30%;text-align:center;"><b>Approved by BOD/Project Manager/</b><br><i>Ban Giám đốc nhà máy/Trưởng dự án phê duyệt:</i></td>
+            </tr>
+            <tr>
+                <td style="height:75px;vertical-align:bottom;text-align:left;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pc-pr-sign-suggest"></td>
+                <td style="vertical-align:bottom;text-align:left;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pc-pr-sign-check"></td>
+                <td style="vertical-align:bottom;text-align:center;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pc-pr-sign-head"></td>
+                <td style="vertical-align:bottom;text-align:center;font-weight:bold;font-size:10.5pt;text-transform:uppercase;" id="pc-pr-sign-bod"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="pc-print-xnc" class="pc-print-template" style="font-size:12pt;line-height:1.45;">
+        <div class="admin-ot-banner"><img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng" style="width:100%;max-height:78px;object-fit:contain;display:block;"></div>
+        <div style="text-align:right;font-style:italic;font-size:11.5pt;margin-bottom:10px;" id="pc-pr-xnc-header-date"></div>
+        <div style="text-align:center;font-size:15pt;font-weight:bold;margin-bottom:14px;">GIẤY XÁC NHẬN NGÀY CÔNG</div>
+        <div style="margin-left:20px;margin-bottom:10px;line-height:1.65;">
+            <div>Kính gửi &nbsp;: - Ban Giám đốc</div>
+            <div style="padding-left:72px;">- Phòng HCNS</div>
+            <div>Tên tôi là : <span id="pc-pr-xnc-hoten" style="text-transform:uppercase;"></span></div>
+            <div>Chức vụ : <span id="pc-pr-xnc-chucvu"></span></div>
+            <div>Bộ phận : <span id="pc-pr-xnc-bophan"></span></div>
+        </div>
+        <div style="margin-left:20px;margin-bottom:10px;">Nay tôi làm đơn này kính đề nghị Ban lãnh đạo xác nhận cho tôi có đi làm các ngày trên để P.HCNS có căn cứ để chấm công cho tôi.</div>
+        <table class="xnc-table">
+            <thead>
+                <tr>
+                    <th style="width:7%;">STT</th><th style="width:16%;">Ngày làm việc</th><th style="width:10%;">Thứ</th>
+                    <th style="width:11%;">Giờ vào</th><th style="width:11%;">Giờ ra</th>
+                    <th style="width:26%;">Lý do cần xác nhận</th><th style="width:19%;">Bằng chứng (nếu có)</th>
+                </tr>
+            </thead>
+            <tbody id="pc-pr-xnc-tbody"></tbody>
+        </table>
+        <div style="margin-left:20px;line-height:1.7;">
+            <div><b>Tổng số ngày đề nghị xác nhận:</b> <span id="pc-pr-xnc-tongngay">01</span> ngày</div>
+            <div>Tôi xin cam kết các thông tin trên là đúng sự thật và xin chịu trách nhiệm về nội dung đã khai báo.</div>
+            <div>Tôi xin chân thành cảm ơn !</div>
+            <div style="font-weight:bold;margin-top:4px;">XÁC NHẬN</div>
+        </div>
+        <div style="text-align:right;font-style:italic;margin:4px 20px 8px 0;" id="pc-pr-xnc-sign-date"></div>
+        <table class="xnc-sign-table">
+            <thead>
+                <tr>
+                    <th style="width:25%;">Người đề nghị xác nhận</th><th style="width:25%;">Trưởng Phòng ban/bộ phận</th>
+                    <th style="width:25%;">Giám đốc nhà máy</th><th style="width:25%;">Ban Tổng giám đốc</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="height:115px;vertical-align:bottom !important;font-weight:bold;text-transform:uppercase;" id="pc-pr-xnc-sign1"></td>
+                    <td style="height:115px;vertical-align:bottom !important;font-weight:bold;text-transform:uppercase;" id="pc-pr-xnc-sign2"></td>
+                    <td style="height:115px;vertical-align:bottom !important;font-weight:bold;text-transform:uppercase;" id="pc-pr-xnc-sign3"></td>
+                    <td style="height:115px;vertical-align:bottom !important;font-weight:bold;text-transform:uppercase;" id="pc-pr-xnc-sign4"></td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="border-bottom:2.5px solid #d71920;margin-top:36px;"></div>
+    </div>
+
+    <div id="pc-print-giaitrinh" class="pc-print-template" style="font-size:12pt;line-height:1.45;">
+        <div class="admin-ot-banner"><img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng" style="width:100%;max-height:78px;object-fit:contain;display:block;"></div>
+        <div style="text-align:right;font-style:italic;font-size:11.5pt;margin-bottom:10px;" id="pc-pr-gt-header-date"></div>
+        <div style="text-align:center;font-size:15pt;font-weight:bold;margin-bottom:2px;">ĐƠN GIẢI TRÌNH</div>
+        <div style="text-align:center;font-style:italic;font-size:12pt;margin-bottom:14px;" id="pc-pr-gt-subtitle"></div>
+        <table style="width:100%;margin-left:35px;margin-bottom:10px;font-size:12pt;border-collapse:collapse;white-space:normal;">
+            <tr>
+                <td style="width:95px;vertical-align:top;border:0 !important;padding:2px !important;">Kính gửi:</td>
+                <td style="vertical-align:top;line-height:1.45;border:0 !important;padding:2px !important;">Giám Đốc Nhà máy DDC Vũng Tàu;<br>Ban Tổng Giám đốc;<br>Chị Nguyễn Thị Hồng Liên – Phó Tổng Giám Đốc Tập Đoàn;</td>
+            </tr>
+        </table>
+        <div style="margin-left:15px;margin-bottom:6px;">Nội dung giải trình: <span id="pc-pr-gt-noidung"></span></div>
+        <div style="margin-left:15px;margin-bottom:8px;">Danh sách công nhân tăng ca:</div>
+        <table class="gt-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="width:6%;">STT</th><th rowspan="2" style="width:10%;">MSNV</th>
+                    <th rowspan="2" style="width:16%;">Họ và Tên</th><th rowspan="2" style="width:18%;">Vị trí</th>
+                    <th rowspan="2" style="width:25%;">Lý do tăng ca</th>
+                    <th colspan="2" style="width:15%;">Số giờ tăng ca<br>(dự kiến)</th>
+                    <th rowspan="2" style="width:10%;">Tổng giờ tăng ca<br>(dự kiến)</th>
+                </tr>
+                <tr><th style="width:7.5%;">Ngày<br>thường</th><th style="width:7.5%;">Ngày<br>CN + Lễ</th></tr>
+            </thead>
+            <tbody id="pc-pr-gt-tbody"></tbody>
+        </table>
+        <div style="margin-left:15px;margin-top:8px;margin-bottom:14px;">Kính trình Ban Tổng Giám Đốc xem xét và phê duyệt !</div>
+        <table style="width:100%;text-align:center;font-family:'Times New Roman',Times,serif;font-size:11.5pt;border-collapse:collapse;white-space:normal;">
+            <tr>
+                <td style="width:23%;font-weight:bold;border:0 !important;">Người lập</td><td style="width:25%;font-weight:bold;border:0 !important;">Trưởng Bộ phận</td>
+                <td style="width:26%;font-weight:bold;border:0 !important;">Giám đốc Nhà máy</td><td style="width:26%;font-weight:bold;border:0 !important;">Phê duyệt</td>
+            </tr>
+            <tr>
+                <td style="height:95px;vertical-align:bottom !important;font-weight:bold;border:0 !important;" id="pc-pr-gt-sign1"></td>
+                <td style="height:95px;vertical-align:bottom !important;font-weight:bold;border:0 !important;" id="pc-pr-gt-sign2"></td>
+                <td style="height:95px;vertical-align:bottom !important;font-weight:bold;border:0 !important;" id="pc-pr-gt-sign3"></td>
+                <td style="height:95px;vertical-align:bottom !important;font-weight:bold;border:0 !important;" id="pc-pr-gt-sign4"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="pc-print-canhan" class="pc-print-template" style="font-size:12pt;">
+        <div style="text-align:center;margin-bottom:16px;">
+            <img src="https://i.postimg.cc/9MgFdg95/image.png" alt="Đại Dũng" style="width:100%;max-width:800px;display:block;margin:0 auto 10px auto;">
+            <h2 style="margin-top:15px;font-weight:bold;color:black;">BẢNG TÍNH TĂNG CA</h2>
+            <h4 style="font-weight:bold;color:black;">THÁNG <span id="pc-pr-cn-thang"></span> - <span id="pc-pr-cn-nam"></span></h4>
+        </div>
+        <table style="width:100%;margin-bottom:12px;font-size:11.5pt;border-collapse:collapse;white-space:normal;">
+            <tr>
+                <td style="width:15%;border:0 !important;padding:4px !important;"><b>Họ và tên:</b></td>
+                <td style="width:40%;border:0 !important;padding:4px !important;" id="pc-pr-cn-hoten"></td>
+                <td style="width:15%;border:0 !important;padding:4px !important;"><b>MSNV:</b></td>
+                <td style="width:30%;border:0 !important;padding:4px !important;" id="pc-pr-cn-manv"></td>
+            </tr>
+            <tr><td style="border:0 !important;padding:4px !important;"><b>Vị trí:</b></td><td style="border:0 !important;padding:4px !important;" id="pc-pr-cn-vitri"></td><td style="border:0 !important;"></td><td style="border:0 !important;"></td></tr>
+            <tr><td style="border:0 !important;padding:4px !important;"><b>Phòng ban:</b></td><td style="border:0 !important;padding:4px !important;" id="pc-pr-cn-phong"></td><td style="border:0 !important;"></td><td style="border:0 !important;"></td></tr>
+        </table>
+        <table class="ca-nhan-table">
+            <thead>
+                <tr>
+                    <th rowspan="2">Ngày</th><th rowspan="2">Thứ</th><th rowspan="2">Nội dung công việc</th>
+                    <th colspan="2">Thời gian tăng ca</th><th colspan="2">Số giờ tăng ca thực tế</th>
+                </tr>
+                <tr><th>Từ giờ</th><th>Đến giờ</th><th>Ngày thường</th><th>CN/Lễ Tết</th></tr>
+            </thead>
+            <tbody id="pc-pr-cn-tbody"></tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align:center;font-weight:bold;">TỔNG</td>
+                    <td id="pc-pr-cn-tong-thuong" style="font-weight:bold;">0</td>
+                    <td id="pc-pr-cn-tong-cn" style="font-weight:bold;">0</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div id="pc-pr-cn-ngay-in" style="margin-top:15px;text-align:right;font-size:12pt;font-style:italic;"></div>
+        <table style="width:100%;margin-top:5px;text-align:center;font-size:12pt;border-collapse:collapse;">
+            <tr>
+                <td style="width:33%;border:0 !important;"><b>Người Lập</b></td>
+                <td style="width:33%;border:0 !important;"><b>Trưởng phòng/Xưởng</b></td>
+                <td style="width:33%;border:0 !important;"><b>GĐ Nhà máy (phê duyệt)</b></td>
+            </tr>
+            <tr>
+                <td style="height:110px;vertical-align:bottom !important;font-weight:bold;text-transform:uppercase;border:0 !important;" id="pc-pr-cn-ky-ten"></td>
+                <td style="vertical-align:bottom !important;font-weight:bold;border:0 !important;">TRỊNH VĂN HƯNG</td>
+                <td style="vertical-align:bottom !important;font-weight:bold;border:0 !important;">ĐƯỜNG PHÚC LỢI</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- DIALOGS -->
+    <dialog id="overview-emp-dialog" style="width:min(680px,94vw);">
+        <div class="panelhead">
+            <div><h3 id="ov-dialog-title">Chi tiết tăng ca</h3><p class="sub" id="ov-dialog-sub"></p></div>
+            <button class="btn iconbtn" onclick="document.getElementById('overview-emp-dialog').close()">×</button>
+        </div>
+        <div class="tablewrap" style="max-height:360px;overflow-y:auto;margin:15px 0;">
+            <table>
+                <thead><tr><th style="width:110px">Ngày</th><th style="width:90px">Ca / Giờ</th><th style="width:85px">Số giờ</th><th>Nội dung công việc</th></tr></thead>
+                <tbody id="ov-dialog-tbody"></tbody>
+            </table>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+            <button class="btn primary" onclick="document.getElementById('overview-emp-dialog').close()">Đóng</button>
+        </div>
+    </dialog>
+
+    <dialog id="employee-dialog">
+        <div class="panelhead">
+            <h3>Hồ sơ công nhân</h3>
+            <button class="btn iconbtn" onclick="document.getElementById('employee-dialog').close()" aria-label="Đóng hồ sơ">×</button>
+        </div>
+        <div id="employee-detail"></div>
+        <button class="btn primary" id="detail-report">Tra cứu bảng tăng ca tháng →</button>
+    </dialog>
+
+    <dialog id="ot-dialog" style="width:min(580px,94vw);">
+        <div class="panelhead">
+            <h3>Đăng ký Tăng ca (Một hoặc nhiều công nhân)</h3>
+            <button class="btn iconbtn" onclick="document.getElementById('ot-dialog').close()" aria-label="Đóng">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin:14px 0;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <div class="field" style="flex:1.2;min-width:130px;"><label>Ngày tăng ca <span style="color:red">*</span></label><input type="date" id="ot-date"></div>
+                <div class="field" style="flex:1;min-width:110px;">
+                    <label>Ca tăng ca</label>
+                    <select id="ot-ca">
+                        <option value="CA1" selected>Ca 1</option>
+                        <option value="CA2A">Ca 2A</option>
+                        <option value="CA2B">Ca 2B</option>
+                        <option value="CA3">Ca 3</option>
+                    </select>
+                </div>
+                <div class="field" style="flex:.9;min-width:95px;"><label>Từ giờ <span style="color:red">*</span></label><input type="time" id="ot-start" value="16:30"></div>
+                <div class="field" style="flex:.9;min-width:95px;"><label>Đến giờ <span style="color:red">*</span></label><input type="time" id="ot-end" value="18:30"></div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <div class="field" style="flex:1;"><label>Project (Dự án)</label><input type="text" id="ot-project" value="Chung"></div>
+                <div class="field" style="flex:1;"><label>Cost Center (Mã CV)</label><input type="text" id="ot-costcenter" value="Chung"></div>
+            </div>
+            <div class="field"><label>Nội dung công việc <span style="color:red">*</span></label><input type="text" id="ot-desc" placeholder="Ví dụ: Tăng ca xuất hàng, soạn thép kho VLH..."></div>
+            <div class="field">
+                <label>Chọn công nhân tăng ca <span style="color:red">*</span></label>
+                <input type="text" id="ot-bulk-search" placeholder="🔍 Gõ tên, mã NV hoặc Tổ/Bộ phận..." oninput="filterBulkOTEmp()" style="margin-bottom:6px;">
+                <div class="emp-picker-toolbar">
+                    <label class="emp-select-all-label"><input type="checkbox" id="ot-select-all" onchange="toggleSelectAllOT(this)"><span>Chọn tất cả danh sách đang lọc</span></label>
+                    <span id="ot-bulk-count" class="badge ot" style="font-size:12px;">Đã chọn: 0</span>
+                </div>
+                <div id="ot-emp-list" class="emp-picker-list"></div>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn" onclick="document.getElementById('ot-dialog').close()">Hủy</button>
+            <button class="btn primary" id="btn-submit-ot" onclick="submitAdminOT()">Gửi Đăng Ký</button>
+        </div>
+    </dialog>
+
+    <dialog id="bulk-cc-dialog" style="width:min(580px,94vw);">
+        <div class="panelhead">
+            <h3>Chấm công hàng loạt (Ghi vào NHAP CONG)</h3>
+            <button class="btn iconbtn" onclick="document.getElementById('bulk-cc-dialog').close()" aria-label="Đóng">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin:14px 0;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <div class="field" style="flex:1.1;"><label>Ngày làm việc <span style="color:red">*</span></label><input type="date" id="bulk-cc-date"></div>
+                <div class="field" style="flex:1;">
+                    <label>Ca làm việc</label>
+                    <select id="bulk-cc-ca">
+                        <option value="CA1" selected>Ca 1 (07:30–16:30)</option>
+                        <option value="CA2A">Ca 2A (16:30–00:30)</option>
+                        <option value="CA2B">Ca 2B (18:30–02:30)</option>
+                        <option value="CA3">Ca 3 (23:00–07:00)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <div class="field" style="flex:1;">
+                    <label>Trạng thái / Nghỉ phép</label>
+                    <select id="bulk-cc-leave">
+                        <option value="" selected>Đi làm hành chính</option>
+                        <option value="PP">PP — Phép năm cả ngày</option>
+                        <option value="P">P — Phép năm nửa ngày</option>
+                        <option value="KL">KL — Không lương</option>
+                        <option value="NL">NL — Nghỉ lễ</option>
+                        <option value="OM">OM — Nghỉ ốm</option>
+                    </select>
+                </div>
+                <div class="field" style="flex:1;">
+                    <label>Số giờ hành chính</label>
+                    <select id="bulk-cc-hours">
+                        <option value="8" selected>8 giờ (Cả ngày)</option>
+                        <option value="7.5">7.5 giờ</option>
+                        <option value="7">7 giờ</option>
+                        <option value="6">6 giờ</option>
+                        <option value="4">4 giờ (Nửa ngày)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label>Chọn công nhân chấm công <span style="color:red">*</span></label>
+                <input type="text" id="bulk-search" placeholder="🔍 Gõ tên, mã NV hoặc Tổ/Bộ phận..." oninput="filterBulkEmp()" style="margin-bottom:6px;">
+                <div class="emp-picker-toolbar">
+                    <label class="emp-select-all-label"><input type="checkbox" id="bulk-select-all" onchange="toggleSelectAllBulk(this)"><span>Chọn tất cả danh sách bên dưới</span></label>
+                    <span id="bulk-count" class="badge ot" style="font-size:12px;">Đã chọn: 0</span>
+                </div>
+                <div id="bulk-emp-list" class="emp-picker-list"></div>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn" onclick="document.getElementById('bulk-cc-dialog').close()">Hủy</button>
+            <button class="btn primary" id="btn-submit-bulk-cc" onclick="submitBulkCC()">Lưu Chấm Công</button>
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./js/pc.js"></script>
+</body>
+</html>

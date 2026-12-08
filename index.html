@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a7192c">
+  <title>Cổng Công &amp; Tăng Ca • Đại Dũng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/login.css">
+  <script src="./js/config.js"></script>
+  <script src="./js/api-bridge.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="brand-panel" aria-labelledby="brand-title">
+      <div class="brand-top">
+        <span class="brand-symbol">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M4 20V8l8-4 8 4v12H4Z"/>
+            <path d="M9 20v-7h6v7M8 9h1m6 0h1"/>
+          </svg>
+        </span>
+        DAI DUNG · NHÀ MÁY VŨNG TÀU
+      </div>
+      <div class="eyebrow">QUẢN LÝ CÔNG &amp; TĂNG CA NHÀ MÁY</div>
+      <h1 id="brand-title">Thời gian quý giá.<br><span>Đóng góp xứng đáng.</span></h1>
+      <div class="brand-description slogan-lines">
+        <p>Đồng bộ trực tiếp bảng công NHAP CONG &amp; BC CONG NHAN</p>
+        <p>Minh bạch ca làm việc, tăng ca và đối chiếu vân tay</p>
+        <p>Xuất nhanh 4 biểu mẫu chuẩn hành chính Đại Dũng</p>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="halo-ring"></div>
+        <div class="clock-caption">TIME IS YOUR CONTRIBUTION</div>
+        <div class="clock">
+          <span class="clock-label">DAI DUNG</span>
+          <svg class="clock-face" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round">
+            <path d="M50 8v5M92 50h-5M50 92v-5M8 50h5" stroke-width="3"/>
+            <path d="m21 21 3 3m55-3-3 3m3 55-3-3m-55 3 3-3" stroke-width="2" opacity=".4"/>
+            <path d="M50 28v22l18 10" stroke-width="5"/>
+            <circle cx="50" cy="50" r="5" fill="#a92032" stroke="none"/>
+          </svg>
+        </div>
+        <div class="floating float-one">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7 3v4m10-4v4M3 11h18m-14 5 3 3 6-6"/>
+          </svg>
+          <span><small>CHỦ ĐỘNG MỖI NGÀY</small>Chấm công &amp; tăng ca</span>
+        </div>
+        <div class="floating float-two">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/>
+          </svg>
+          <span><small>KHỐI CÔNG NHÂN VT</small>Quản lý 4 ca làm việc</span>
+        </div>
+      </div>
+      <div class="brand-bottom">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="4" width="13" height="12" rx="2"/>
+          <path d="M6 20h7m-4-4v4"/>
+          <rect x="17" y="10" width="5" height="10" rx="1"/>
+        </svg>
+        <span>Thuận tiện trên mọi thiết bị<br><small>Máy tính (Admin) · Điện thoại (Công nhân / Tổ trưởng)</small></span>
+      </div>
+    </section>
+
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="logo-row">
+        <img class="logo" src="https://daidung.com/daidung-content/uploads/2022/11/logo-01.png" alt="Đại Dũng" onerror="this.hidden=true;document.getElementById('logoFallback').hidden=false">
+        <span id="logoFallback" class="logo-fallback" hidden>DAI DUNG<small>CORPORATION</small></span>
+        <span class="internal" id="modeBadge">Công nhân &amp; Nhân viên</span>
+      </div>
+      <div class="welcome-icon" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M10 7l5 5-5 5M15 12H3"/>
+        </svg>
+      </div>
+      <p class="step">Cổng quản lý công &amp; tăng ca</p>
+      <h2 id="login-title">START YOUR WORKING DAY</h2>
+      <p class="intro">Chào mừng trở lại! Nhập mã nhân viên để chấm công,<br>đăng ký tăng ca và theo dõi bảng công tháng.</p>
+
+      <form id="loginForm" novalidate>
+        <label for="maNV">Mã số nhân viên <span aria-hidden="true">*</span></label>
+        <div class="input-wrap">
+          <svg class="input-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="5" width="18" height="15" rx="3"/>
+            <circle cx="9" cy="11" r="2"/>
+            <path d="M6 17c0-3 6-3 6 0m3-7h3m-3 4h3M9 5V3m6 2V3"/>
+          </svg>
+          <input type="text" inputmode="numeric" pattern="[0-9]+" id="maNV" name="maNV" placeholder="Ví dụ: 600007 hoặc 601679" required autocomplete="username" spellcheck="false" aria-describedby="input-hint error-msg">
+        </div>
+        <p class="hint" id="input-hint">Sử dụng mã nhân viên (Công nhân, Văn phòng, Tổ trưởng, Quản lý hoặc Admin).</p>
+        <div id="error-msg" role="alert" aria-live="polite"></div>
+        <button class="submit" id="btnSubmit" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="btnText">Đăng nhập</span>
+          <svg id="btnIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14m-5-5 5 5-5 5"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="device-note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 11v5m0-9h.01"/>
+        </svg>
+        <p id="deviceNoteText"><strong>Phân luồng tự động theo quyền &amp; khối làm việc</strong><br>Admin vào trang Toàn năng; Quản lý vào Dashboard PC (2 khối); Tổ trưởng, Công nhân (1) &amp; Nhân viên VP (0) vào Cổng cá nhân.</p>
+      </div>
+      <footer class="footer">Phát triển bởi bộ phận Kho vận · Khối Công nhân<br>DAI DUNG CORPORATION · VŨNG TÀU</footer>
+    </section>
+  </main>
+  <script src="./js/login.js"></script>
+</body>
+</html>
