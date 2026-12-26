@@ -940,12 +940,16 @@
   };
 
   function printCustomTemplate(templateId, orientation) {
-    document.getElementById("dynamic-print-page-style").textContent =
-      "@page { size: A4 " + orientation + "; margin: " + (orientation === "landscape" ? "8mm" : "12mm") + "; }";
     document.body.classList.add("printing-custom-form");
     ["pc-print-ot15", "pc-print-xnc", "pc-print-giaitrinh", "pc-print-canhan"].forEach(function (id) {
       document.getElementById(id).classList.toggle("active-pc-print", id === templateId);
     });
+    var el = document.getElementById(templateId);
+    var scale = AppUtils.fitPrintToSinglePage(el, orientation);
+    var marginMm = orientation === "landscape" ? "6mm" : "8mm";
+    document.getElementById("dynamic-print-page-style").textContent =
+      "@page { size: A4 " + orientation + "; margin: " + marginMm + "; }\n" +
+      "@media print { #" + templateId + " { zoom: " + scale + "; break-inside: avoid; page-break-inside: avoid; } }";
     var cleaned = false;
     var cleanup = function () {
       if (cleaned) return;

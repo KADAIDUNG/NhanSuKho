@@ -1067,6 +1067,23 @@
     });
   }
 
+  function fitPrintToSinglePage(el, orientation) {
+    if (!el) return 1;
+    var isLand = orientation === "landscape";
+    var targetW = isLand ? 1077 : 733;  // A4 printable width at 96dpi
+    var safeH = isLand ? 675 : 975;     // Conservative 1-page printable height (accounts for browser header/footer)
+    var prevStyle = el.getAttribute("style");
+    el.style.cssText =
+      "display:block !important;position:fixed !important;left:-99999px !important;top:0 !important;" +
+      "width:" + targetW + "px !important;visibility:hidden !important;zoom:1 !important;" +
+      'font-family:"Times New Roman",Times,serif !important;';
+    var actualH = el.scrollHeight || 0;
+    if (prevStyle === null) el.removeAttribute("style");
+    else el.setAttribute("style", prevStyle);
+    if (!actualH || actualH <= safeH) return 1;
+    return Math.max(0.35, Math.floor((safeH / actualH) * 1000) / 1000);
+  }
+
   global.AppUtils = {
     pad2: pad2,
     todayIso: todayIso,
@@ -1080,6 +1097,7 @@
     formatHours: formatHours,
     initials: initials,
     downloadCsv: downloadCsv,
+    fitPrintToSinglePage: fitPrintToSinglePage,
     SHIFT_LABELS: SHIFT_LABELS,
     LEAVE_LABELS: LEAVE_LABELS
   };

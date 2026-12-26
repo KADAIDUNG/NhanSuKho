@@ -429,12 +429,15 @@
   };
 
   function triggerPrint(areaId, orientation) {
-    document.getElementById("dynamic-print-page-style").textContent =
-      "@page { margin: " + (orientation === "landscape" ? "8mm" : "12mm") + "; size: A4 " + orientation + "; }";
-
     ["print-area", "print-area-xnc", "print-area-giaitrinh", "print-area-admin"].forEach(function (id) {
       document.getElementById(id).classList.toggle("active-print-area", id === areaId);
     });
+    var el = document.getElementById(areaId);
+    var scale = AppUtils.fitPrintToSinglePage(el, orientation);
+    var marginMm = orientation === "landscape" ? "6mm" : "8mm";
+    document.getElementById("dynamic-print-page-style").textContent =
+      "@page { margin: " + marginMm + "; size: A4 " + orientation + "; }\n" +
+      "@media print { #" + areaId + " { zoom: " + scale + "; break-inside: avoid; page-break-inside: avoid; } }";
     setTimeout(function () { window.print(); }, 150);
   }
 

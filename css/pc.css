@@ -973,24 +973,24 @@ input[type="checkbox"] { width: 18px !important; height: 18px !important; min-he
    PRINT TEMPLATES (GIỮ NGUYÊN 100% CHUẨN A4 DỌC / NGANG ĐẠI DŨNG)
    ============================================================================ */
 @media print {
-    body { background: white !important; background-image: none !important; color: #000 !important; font-size: 11px; }
+    html, body { margin: 0 !important; padding: 0 !important; background: white !important; background-image: none !important; color: #000 !important; font-size: 11px; }
     .sidebar, .topbar, .greeting, .filters, .actions, .pager, .footer, .toast, .notice, .no-print, dialog { display: none !important; }
     .main { margin: 0; padding: 0; max-width: none; }
     .panel { background: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
     body.printing-custom-form .main { display: none !important; }
-    body.printing-custom-form .pc-print-template.active-pc-print { display: block !important; width: 100% !important; color: #000 !important; font-family: "Times New Roman", Times, serif !important; }
-    .admin-ot-banner { border-bottom: 2.5px solid #d71920; padding-bottom: 4px; margin-bottom: 6px; }
-    .admin-ot-title { text-align: center; font-size: 13pt; font-weight: bold; margin: 6px 0 8px 0; }
-    .admin-ot-meta { width: 100%; font-size: 10pt; margin-bottom: 6px; border-collapse: collapse; }
-    .admin-ot-meta td { padding: 2px 4px; border: 0 !important; }
-    .admin-ot-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; font-family: "Times New Roman", Times, serif; white-space: normal; }
+    body.printing-custom-form .pc-print-template.active-pc-print { display: block !important; width: 100% !important; color: #000 !important; font-family: "Times New Roman", Times, serif !important; page-break-after: avoid; }
+    .admin-ot-banner { border-bottom: 2.5px solid #d71920; padding-bottom: 3px; margin-bottom: 4px; }
+    .admin-ot-title { text-align: center; font-size: 12.5pt; font-weight: bold; margin: 4px 0 6px 0; }
+    .admin-ot-meta { width: 100%; font-size: 9.5pt; margin-bottom: 4px; border-collapse: collapse; }
+    .admin-ot-meta td { padding: 1px 4px; border: 0 !important; }
+    .admin-ot-table { width: 100%; border-collapse: collapse; font-size: 9pt; font-family: "Times New Roman", Times, serif; white-space: normal; }
     .admin-ot-table thead { display: table-header-group; }
     .admin-ot-table tr { break-inside: avoid; page-break-inside: avoid; }
-    .admin-ot-table th, .admin-ot-table td { border: 1px solid #000 !important; padding: 3px 4px !important; text-align: center; vertical-align: middle; background: transparent !important; color: #000 !important; text-transform: none; letter-spacing: 0; }
-    .admin-ot-table th { font-weight: bold; line-height: 1.15; font-size: 9pt; }
-    .admin-ot-table .col-num-row td { font-weight: bold; font-size: 8.5pt; padding: 2px !important; }
-    .vertical-th { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; padding: 4px 0; min-height: 54px; font-size: 8.5pt; }
-    .admin-ot-sign { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 9pt; font-family: "Times New Roman", Times, serif; }
+    .admin-ot-table th, .admin-ot-table td { border: 1px solid #000 !important; padding: 2.5px 4px !important; text-align: center; vertical-align: middle; background: transparent !important; color: #000 !important; text-transform: none; letter-spacing: 0; }
+    .admin-ot-table th { font-weight: bold; line-height: 1.15; font-size: 8.5pt; }
+    .admin-ot-table .col-num-row td { font-weight: bold; font-size: 8pt; padding: 1.5px !important; }
+    .vertical-th { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; padding: 3px 0; min-height: 48px; font-size: 8pt; }
+    .admin-ot-sign { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 9pt; font-family: "Times New Roman", Times, serif; break-inside: avoid; page-break-inside: avoid; }
     .admin-ot-sign td { vertical-align: top; padding: 2px 6px; border: 0 !important; }
 
     .xnc-table { width: 100%; border-collapse: collapse; font-family: "Times New Roman", Times, serif; font-size: 11.5pt; margin: 10px 0; white-space: normal; }
