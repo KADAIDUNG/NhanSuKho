@@ -53,6 +53,40 @@
     if (localStorage.getItem("dd_pc_theme") === "dark") {
       document.body.classList.add("dark");
     }
+
+    // Event delegation for dynamic table action buttons (prevents XSS via inline onclick)
+    var usersTbody = document.getElementById("users-tbody");
+    if (usersTbody) {
+      usersTbody.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-action]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-action");
+        var code = btn.getAttribute("data-code") || "";
+        var name = btn.getAttribute("data-name") || "";
+        if (act === "edit-user") window.openUserModal(code);
+        else if (act === "delete-user") window.deleteUserAccount(code, name);
+      });
+    }
+    var workersTbody = document.getElementById("workers-tbody");
+    if (workersTbody) {
+      workersTbody.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-action='remove-bc']");
+        if (!btn) return;
+        window.removeWorkerFromBC(btn.getAttribute("data-code") || "", btn.getAttribute("data-name") || "");
+      });
+    }
+    var attTbody = document.getElementById("att-tbody");
+    if (attTbody) {
+      attTbody.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-action]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-action");
+        var code = btn.getAttribute("data-code") || "";
+        var date = btn.getAttribute("data-date") || "";
+        if (act === "edit-att") window.openAttendanceModal(code, date);
+        else if (act === "delete-att") window.deleteAttendanceEntry(code, date);
+      });
+    }
   }
 
   window.toggleMenu = function (force) {
@@ -179,8 +213,8 @@
           "<td>" + syncBadge + "</td>" +
           '<td style="text-align:right">' +
             '<div class="actions" style="justify-content:flex-end;gap:6px;">' +
-              '<button class="btn btn-sm" onclick="openUserModal(\'' + AppUtils.escHtml(u.maNV) + '\')">✎ Sửa</button>' +
-              (isSelf ? "" : '<button class="btn btn-sm btn-danger-outline" onclick="deleteUserAccount(\'' + AppUtils.escHtml(u.maNV) + "','" + AppUtils.escHtml(u.hoTen) + '\')">🗑 Xóa</button>') +
+              '<button class="btn btn-sm" data-action="edit-user" data-code="' + AppUtils.escHtml(u.maNV) + '">✎ Sửa</button>' +
+              (isSelf ? "" : '<button class="btn btn-sm btn-danger-outline" data-action="delete-user" data-code="' + AppUtils.escHtml(u.maNV) + '" data-name="' + AppUtils.escHtml(u.hoTen) + '">🗑 Xóa</button>') +
             "</div>" +
           "</td>" +
         "</tr>"
@@ -190,13 +224,16 @@
 
   window.openUserModal = function (editCode) {
     var u = editCode ? state.users.find(function (x) { return x.maNV === editCode; }) : null;
+    var isSelf = Boolean(u && u.maNV === session.maNV);
     document.getElementById("user-dialog-title").textContent = u ? ("Chỉnh sửa tài khoản " + u.maNV) : "Cấp tài khoản User mới";
     document.getElementById("u-old-code").value = u ? u.maNV : "";
     document.getElementById("u-code").value = u ? u.maNV : "";
     document.getElementById("u-name").value = u ? u.hoTen : "";
-    document.getElementById("u-role").value = u ? u.role : "worker";
+    var roleEl = document.getElementById("u-role");
+    roleEl.value = u ? u.role : "worker";
+    roleEl.disabled = isSelf;
     document.getElementById("u-hr-hint").textContent = u
-      ? ("Thông tin HR hiện tại: " + ([u.xuongPhong, u.toNhom, u.viTri].filter(Boolean).join(" • ") || "Chưa có trong DU LIEU NHAN SU"))
+      ? ((isSelf ? "Không thể tự hạ quyền tài khoản Admin đang đăng nhập. " : "") + "Thông tin HR hiện tại: " + ([u.xuongPhong, u.toNhom, u.viTri].filter(Boolean).join(" • ") || "Chưa có trong DU LIEU NHAN SU"))
       : 'Bấm "Tra từ HR" để tự động điền Họ tên từ DU LIEU NHAN SU.';
     document.getElementById("user-dialog").showModal();
   };
@@ -230,6 +267,11 @@
     var role = document.getElementById("u-role").value;
 
     if (!code || !name) { toast("Vui lòng nhập đầy đủ Mã NV và Họ tên!"); return; }
+    if (!/^[0-9]+$/.test(code)) { toast("Mã NV chỉ được bao gồm chữ số (để đăng nhập được)!"); return; }
+    if (oldCode === session.maNV && role !== "admin") {
+      toast("Không thể tự thay đổi quyền tài khoản Admin đang đăng nhập!");
+      return;
+    }
 
     var btn = document.getElementById("btn-save-user");
     btn.disabled = true;
@@ -299,7 +341,7 @@
           "<td>" + AppUtils.escHtml(w.toNhom) + "</td>" +
           "<td>" + AppUtils.escHtml(w.viTri) + "</td>" +
           '<td><span class="badge ' + (isOff ? "off" : "") + '">' + AppUtils.escHtml(w.trangThai || "Đang làm việc") + "</span></td>" +
-          '<td style="text-align:right"><button class="btn btn-sm btn-danger-outline" onclick="removeWorkerFromBC(\'' + AppUtils.escHtml(w.maNV) + "','" + AppUtils.escHtml(w.hoTen) + '\')">Gỡ khỏi BC</button></td>' +
+          '<td style="text-align:right"><button class="btn btn-sm btn-danger-outline" data-action="remove-bc" data-code="' + AppUtils.escHtml(w.maNV) + '" data-name="' + AppUtils.escHtml(w.hoTen) + '">Gỡ khỏi BC</button></td>' +
         "</tr>"
       );
     }).join("");
@@ -308,6 +350,7 @@
   window.addWorkerToBC = function () {
     var code = document.getElementById("bc-add-code").value.trim();
     if (!code) { toast("Vui lòng nhập Mã NV cần thêm!"); return; }
+    if (!/^[0-9]+$/.test(code)) { toast("Mã NV chỉ bao gồm chữ số!"); return; }
     var btn = document.getElementById("btn-bc-add");
     btn.disabled = true;
     AppApi.call("adminAddWorkerToBC", session.maNV, code)
@@ -351,7 +394,7 @@
       return;
     }
 
-    tbody.innerHTML = list.slice(0, 300).map(function (e) {
+    var rowsHtml = list.slice(0, 300).map(function (e) {
       var noteParts = [];
       if (e.ghiChu) noteParts.push(e.ghiChu);
       if (e.handkey) noteParts.push("Vân tay: " + e.handkey);
@@ -367,13 +410,17 @@
           '<td class="wrap">' + AppUtils.escHtml(noteParts.join(" | ") || "—") + "</td>" +
           '<td style="text-align:right">' +
             '<div class="actions" style="justify-content:flex-end;gap:6px;">' +
-              '<button class="btn btn-sm" onclick="openAttendanceModal(\'' + AppUtils.escHtml(e.maNV) + "','" + AppUtils.escHtml(e.ngayIso) + '\')">✎ Sửa</button>' +
-              '<button class="btn btn-sm btn-danger-outline" onclick="deleteAttendanceEntry(\'' + AppUtils.escHtml(e.maNV) + "','" + AppUtils.escHtml(e.ngayIso) + '\')">🗑 Xóa</button>' +
+              '<button class="btn btn-sm" data-action="edit-att" data-code="' + AppUtils.escHtml(e.maNV) + '" data-date="' + AppUtils.escHtml(e.ngayIso) + '">✎ Sửa</button>' +
+              '<button class="btn btn-sm btn-danger-outline" data-action="delete-att" data-code="' + AppUtils.escHtml(e.maNV) + '" data-date="' + AppUtils.escHtml(e.ngayIso) + '">🗑 Xóa</button>' +
             "</div>" +
           "</td>" +
         "</tr>"
       );
     }).join("");
+    if (list.length > 300) {
+      rowsHtml += '<tr><td colspan="9" class="empty">Đang hiển thị 300 / ' + list.length + ' bản ghi. Hãy dùng bộ lọc ngày hoặc tìm kiếm để thu hẹp kết quả.</td></tr>';
+    }
+    tbody.innerHTML = rowsHtml;
   };
 
   window.openAttendanceModal = function (code, ngayIso) {
@@ -386,9 +433,9 @@
       : "Nhập / Sửa dữ liệu 1 ngày công";
     document.getElementById("att-code").value = ex ? ex.maNV : "";
     document.getElementById("att-date").value = ex ? ex.ngayIso : AppUtils.todayIso();
-    document.getElementById("att-ca").value = ex ? (ex.ca || "CA1") : "CA1";
+    document.getElementById("att-ca").value = ex ? (ex.ca || (state.scope === "staff" ? "VP" : "CA1")) : (state.scope === "staff" ? "VP" : "CA1");
     document.getElementById("att-leave").value = ex ? (ex.leaveCode || "") : "";
-    document.getElementById("att-hc").value = ex ? ex.gioHC : 8;
+    document.getElementById("att-hc").value = ex ? ex.gioHC : (state.scope === "staff" ? 0 : 8);
     document.getElementById("att-tc").value = ex ? ex.gioTC : 0;
     document.getElementById("att-duan").value = ex ? (ex.duAn || "") : "";
     document.getElementById("att-note").value = ex ? (ex.ghiChu || "") : "";
@@ -398,7 +445,16 @@
   window.saveAttendanceForm = function () {
     var code = document.getElementById("att-code").value.trim();
     var ngay = document.getElementById("att-date").value;
+    var gioHC = parseFloat(document.getElementById("att-hc").value);
+    var gioTC = parseFloat(document.getElementById("att-tc").value);
     if (!code || !ngay) { toast("Vui lòng nhập Mã NV và Ngày!"); return; }
+    if (!/^[0-9]+$/.test(code)) { toast("Mã NV chỉ bao gồm chữ số!"); return; }
+    if (!Number.isFinite(gioHC)) gioHC = 0;
+    if (!Number.isFinite(gioTC)) gioTC = 0;
+    if (gioHC < 0 || gioHC > 24 || gioTC < 0 || gioTC > 24) {
+      toast("Số giờ HC và TC phải nằm trong khoảng 0 – 24 giờ!");
+      return;
+    }
 
     var btn = document.getElementById("btn-save-att");
     btn.disabled = true;
@@ -410,8 +466,8 @@
       ngay: ngay,
       ca: document.getElementById("att-ca").value,
       leaveCode: document.getElementById("att-leave").value,
-      gioHC: parseFloat(document.getElementById("att-hc").value) || 0,
-      gioTC: parseFloat(document.getElementById("att-tc").value) || 0,
+      gioHC: gioHC,
+      gioTC: gioTC,
       duAn: document.getElementById("att-duan").value.trim(),
       ghiChu: document.getElementById("att-note").value.trim()
     })

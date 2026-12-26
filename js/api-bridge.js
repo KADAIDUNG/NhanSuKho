@@ -44,16 +44,17 @@
     return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay() === 0;
   }
 
-  function calcHours(startStr, endStr) {
+  function calcHours(startStr, endStr, isSunday) {
     var sm = String(startStr || "").match(/^(\d{1,2}):(\d{2})$/);
     var em = String(endStr || "").match(/^(\d{1,2}):(\d{2})$/);
     if (!sm || !em) return 0;
     var sMin = parseInt(sm[1], 10) * 60 + parseInt(sm[2], 10);
     var eMin = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
-    if (eMin <= sMin) eMin += 24 * 60;
+    if (eMin === sMin) return 0;
+    if (eMin < sMin) eMin += 24 * 60;
     var h = (eMin - sMin) / 60;
     if (sMin <= 11 * 60 + 30 && eMin >= 13 * 60) {
-      h = Math.max(0, h - 1);
+      h = Math.max(0, h - (isSunday ? 1.5 : 1));
     }
     return Math.round(h * 2) / 2;
   }
@@ -87,6 +88,7 @@
   function downloadCsv(filename, headers, rows) {
     var escapeCell = function (v) {
       var s = String(v === null || v === undefined ? "" : v);
+      if (/^[=@\t\r]/.test(s)) s = "'" + s;
       if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
       return s;
     };
@@ -532,13 +534,14 @@
 
     if (action === "adminUpdateAttendanceRow") {
       var pAtt = args[1] || {};
+      var defaultCa = pAtt.scope === "staff" ? "VP" : "CA1";
       var ex = db.entries.find(function (e) { return e.maNV === String(pAtt.maNV) && e.ngayIso === pAtt.ngay; });
       if (ex) {
-        ex.ca = pAtt.ca || "CA1"; ex.gioHC = parseFloat(pAtt.gioHC) || 0; ex.gioTC = parseFloat(pAtt.gioTC) || 0;
+        ex.ca = pAtt.ca || defaultCa; ex.gioHC = parseFloat(pAtt.gioHC) || 0; ex.gioTC = parseFloat(pAtt.gioTC) || 0;
         ex.leaveCode = pAtt.leaveCode || ""; ex.duAn = pAtt.duAn || ""; ex.noiDung = pAtt.ghiChu || ""; ex.ghiChu = pAtt.ghiChu || "";
       } else {
         db.entries.push({
-          maNV: String(pAtt.maNV), ngayIso: pAtt.ngay, ca: pAtt.ca || "CA1",
+          maNV: String(pAtt.maNV), ngayIso: pAtt.ngay, ca: pAtt.ca || defaultCa,
           gioHC: parseFloat(pAtt.gioHC) || 0, gioTC: parseFloat(pAtt.gioTC) || 0,
           leaveCode: pAtt.leaveCode || "", duAn: pAtt.duAn || "", noiDung: pAtt.ghiChu || "", ghiChu: pAtt.ghiChu || ""
         });
@@ -614,28 +617,31 @@
       var iso = payload.ngay || todayIso();
       codes.forEach(function (c) {
         var existing = db.entries.find(function (e) { return e.maNV === c && e.ngayIso === iso; });
-        var hc = payload.leaveCode && payload.leaveCode !== "P" ? 0 : (parseFloat(payload.soGioCong) || 8);
+        var parsedHours = parseFloat(payload.soGioCong);
+        var defaultHours = Number.isFinite(parsedHours) ? parsedHours : 8;
+        var effectiveLeave = payload.leaveCode === "CLEAR" ? "" : (payload.leaveCode || "");
+        var hc = payload.scope === "staff" ? 0 : (effectiveLeave && effectiveLeave !== "P" ? 0 : defaultHours);
         if (existing) {
-          existing.ca = payload.ca || "CA1";
+          existing.ca = payload.ca || (payload.scope === "staff" ? "VP" : "CA1");
           existing.gioHC = hc;
-          existing.leaveCode = payload.leaveCode || "";
+          existing.leaveCode = effectiveLeave;
           if (payload.duAn) existing.duAn = payload.duAn;
           if (payload.ghiChu) existing.ghiChu = payload.ghiChu;
         } else {
           db.entries.push({
             maNV: c,
             ngayIso: iso,
-            ca: payload.ca || "CA1",
+            ca: payload.ca || (payload.scope === "staff" ? "VP" : "CA1"),
             gioHC: hc,
             gioTC: 0,
-            leaveCode: payload.leaveCode || "",
+            leaveCode: effectiveLeave,
             tuGio: "",
             denGio: "",
             duAn: payload.duAn || "Chung",
             costCenter: "Chung",
             noiDung: "",
             caDem: Boolean(payload.pcCaDem),
-            handkey: "07:15 | 16:32",
+            handkey: payload.scope === "staff" ? "" : "07:15 | 16:32",
             ghiChu: payload.ghiChu || ""
           });
         }
@@ -648,7 +654,7 @@
       var ot = args[0] || {};
       var otCodes = Array.isArray(ot.maNVs) ? ot.maNVs : [ot.maNV];
       var otIso = ot.ngay || todayIso();
-      var hrs = ot.soGioTC ? parseFloat(ot.soGioTC) : calcHours(ot.tuGio || "16:30", ot.denGio || "18:30");
+      var hrs = ot.soGioTC ? parseFloat(ot.soGioTC) : calcHours(ot.tuGio || "16:30", ot.denGio || "18:30", isSundayIso(otIso));
       otCodes.forEach(function (c) {
         var existing = db.entries.find(function (e) { return e.maNV === c && e.ngayIso === otIso; });
         if (existing) {
@@ -687,6 +693,7 @@
     if (action === "getWorkerHistory") {
       var hCode = String(args[0] || "");
       var hMonth = args[1] || currentMonthKey();
+      var hScope = args[2] || "";
       var items = db.entries
         .filter(function (e) { return e.maNV === hCode && e.ngayIso.indexOf(hMonth) === 0; })
         .sort(function (a, b) { return a.ngayIso < b.ngayIso ? 1 : -1; })
@@ -708,16 +715,18 @@
             handkey: e.handkey
           };
         });
-      var sumHC = 0, sumTC = 0, sumThuong = 0, sumCN = 0;
+      var sumHC = 0, sumTC = 0, sumThuong = 0, sumCN = 0, sumLeaveDays = 0;
       items.forEach(function (it) {
         sumHC += it.gioHC;
         sumTC += it.gioTC;
+        if (it.leaveCode === "P") sumLeaveDays += 0.5;
+        else if (it.leaveCode) sumLeaveDays += 1;
         if (it.isSunday) sumCN += it.gioTC; else sumThuong += it.gioTC;
       });
       return {
         month: hMonth,
         tongGioHC: round2(sumHC),
-        tongNgayCong: round2(sumHC / 8),
+        tongNgayCong: hScope === "staff" ? round2(sumLeaveDays) : round2(sumHC / 8),
         tongGioTC: round2(sumTC),
         tongTCThuong: round2(sumThuong),
         tongTCCN: round2(sumCN),
@@ -827,25 +836,62 @@
       var dIso = args[0] || todayIso();
       var mode = args[1] || "all";
       var reqCode = args[2] || "";
+      // Gộp chung cả Công nhân & Nhân viên VP thành 1 phiếu 15 cột duy nhất
       var rows = db.entries
         .filter(function (e) {
-          return e.ngayIso === dIso && e.gioTC > 0 && (mode !== "single" || e.maNV === reqCode);
+          if (e.ngayIso !== dIso || e.gioTC <= 0) return false;
+          if (mode === "single" && e.maNV !== reqCode) return false;
+          return true;
         })
         .map(function (e) {
-          var u3 = findUser(e.maNV) || { hoTen: e.maNV };
+          var u3 = findUser(e.maNV) || { hoTen: e.maNV, role: "worker" };
+          var isSt = u3.role === "office" || e.ca === "VP";
           return {
-            logRowIndex: 0, maNV: e.maNV, hoTen: u3.hoTen, project: e.duAn || "Chung",
+            logRowIndex: 0, rowScope: isSt ? "staff" : "worker", maNV: e.maNV, hoTen: u3.hoTen, project: e.duAn || "Chung",
             costCenter: e.costCenter || "Chung", ngayIso: dIso, ngay: formatDisplayDate(dIso),
-            ca: e.ca || "CA1", propFrom: e.tuGio || "16:30", propTo: e.denGio || "18:30",
-            actFrom: e.tuGio || "16:30", actTo: e.denGio || "18:30",
+            ca: e.ca || (isSt ? "VP" : "CA1"), propFrom: e.tuGio || (isSt ? "17:00" : "16:30"), propTo: e.denGio || (isSt ? "19:00" : "18:30"),
+            actFrom: e.tuGio || (isSt ? "17:00" : "16:30"), actTo: e.denGio || (isSt ? "19:00" : "18:30"),
             totalHours: e.gioTC, nightShift: Boolean(e.caDem), reason: e.noiDung || "Tăng ca sản xuất"
           };
         });
       return { ngayIso: dIso, ngay: formatDisplayDate(dIso), rows: rows };
     }
 
-    if (action === "saveDailyOTAdjustments" || action === "savePersonalOTAdjustments") {
-      return { updated: Array.isArray(args[1]) ? args[1].length : (Array.isArray(args[2]) ? args[2].length : 0) };
+    if (action === "saveDailyOTAdjustments") {
+      var adjDate = args[0] || todayIso();
+      var adjRows = Array.isArray(args[1]) ? args[1] : [];
+      adjRows.forEach(function (r) {
+        var exAdj = db.entries.find(function (e) { return e.maNV === String(r.maNV) && e.ngayIso === (r.ngayIso || adjDate); });
+        if (exAdj) {
+          exAdj.duAn = r.project || exAdj.duAn;
+          exAdj.costCenter = r.costCenter || exAdj.costCenter;
+          exAdj.tuGio = r.actFrom || exAdj.tuGio;
+          exAdj.denGio = r.actTo || exAdj.denGio;
+          exAdj.gioTC = parseFloat(r.totalHours) || 0;
+          exAdj.caDem = Boolean(r.nightShift);
+          exAdj.noiDung = r.reason || "";
+          exAdj.ghiChu = r.reason || "";
+        }
+      });
+      saveDemoDb(db);
+      return { updated: adjRows.length };
+    }
+
+    if (action === "savePersonalOTAdjustments") {
+      var pAdjCode = String(args[0] || "");
+      var pAdjRows = Array.isArray(args[2]) ? args[2] : [];
+      pAdjRows.forEach(function (r) {
+        var exP = db.entries.find(function (e) { return e.maNV === pAdjCode && e.ngayIso === r.ngayIso; });
+        if (exP) {
+          exP.tuGio = r.tuGio || exP.tuGio;
+          exP.denGio = r.denGio || exP.denGio;
+          exP.gioTC = round2((parseFloat(r.gioThuong) || 0) + (parseFloat(r.gioCN) || 0));
+          exP.noiDung = r.noiDung || "";
+          exP.ghiChu = r.noiDung || "";
+        }
+      });
+      saveDemoDb(db);
+      return { updated: pAdjRows.length };
     }
 
     if (action === "getPersonalOTForm") {
@@ -959,13 +1005,20 @@
       ));
     }
 
-    return fetch(cfg.GAS_API_URL, {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 45000) : null;
+
+    var fetchOpts = {
       method: "POST",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: action, args: args })
-    })
+    };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    return fetch(cfg.GAS_API_URL, fetchOpts)
       .then(function (response) {
+        if (timeoutId) clearTimeout(timeoutId);
         return response.text().then(function (text) {
           return { ok: response.ok, status: response.status, text: text };
         });
@@ -985,6 +1038,10 @@
         return parsed.data;
       })
       .catch(function (err) {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (err && err.name === "AbortError") {
+          throw new Error("Kết nối máy chủ quá thời gian chờ (45 giây). Vui lòng thử lại.");
+        }
         var msg = (err && err.message) ? err.message : String(err);
         if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
           throw new Error("Không thể kết nối tới Google Apps Script API. Kiểm tra mạng, link GAS_API_URL và quyền triển khai 'Bất kỳ ai'.");

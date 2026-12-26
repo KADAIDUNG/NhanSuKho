@@ -291,16 +291,18 @@ body::before {
     box-shadow: none !important;
     transition: .2s ease;
 }
+.form-select { padding-right: 36px; }
 .form-control-sm, .form-select-sm {
     min-height: 35px;
     padding: 5px 9px;
     font-size: .78rem;
     border-radius: 9px;
 }
+.form-select-sm { padding-right: 30px; }
 textarea.form-control { min-height: 95px; resize: vertical; }
 .form-control:focus, .form-select:focus {
     border-color: rgba(215, 25, 32, .55);
-    background: #fff;
+    background-color: #fff;
     box-shadow: 0 0 0 4px rgba(215, 25, 32, .08) !important;
 }
 .btn { border-radius: 12px; font-size: .82rem; transition: .2s ease; }

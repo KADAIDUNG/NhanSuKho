@@ -249,6 +249,7 @@ body.dark .topbar {
     color: var(--coral);
 }
 .topbar h2 { font-size: 19px; font-weight: 800; margin: 2px 0 0; letter-spacing: -0.025em; }
+.view, .filters, .field { scroll-margin-top: 100px; }
 .actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 
 /* Segmented Scope Switcher (Glass Pill) */

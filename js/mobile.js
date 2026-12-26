@@ -201,7 +201,7 @@
   };
 
   window.openLogoutModal = function () {
-    new bootstrap.Modal(document.getElementById("modalLogoutConfirm")).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalLogoutConfirm")).show();
   };
 
   window.thucHienDangXuat = function () {
@@ -212,13 +212,17 @@
   // TAB 1: CHẤM CÔNG
   // --------------------------------------------------------------------------
   window.onChangeLeaveMode = function () {
-    var lv = document.getElementById("cc-leave").value;
     var wrap = document.getElementById("cc-hours-wrap");
+    if (state.scope === "staff") {
+      wrap.classList.add("d-none");
+      return;
+    }
+    var lv = document.getElementById("cc-leave").value;
     if (lv && lv !== "P") {
       wrap.classList.add("d-none");
     } else {
       wrap.classList.remove("d-none");
-      if (lv === "P") document.getElementById("cc-sogio").value = "4";
+      document.getElementById("cc-sogio").value = lv === "P" ? "4" : "8";
     }
   };
 
@@ -232,13 +236,21 @@
 
     var targetMaNV = (isManager() && document.getElementById("cc-nhanvien").value) || state.session.maNV;
     var leaveCode = document.getElementById("cc-leave").value;
+    var rawHours = parseFloat(document.getElementById("cc-sogio").value);
+    var soGioCong = (state.scope === "staff" || (leaveCode && leaveCode !== "P"))
+      ? 0
+      : (Number.isFinite(rawHours) ? rawHours : 8);
+    if (soGioCong < 0 || soGioCong > 24) {
+      showToast("Số giờ công phải nằm trong khoảng 0 – 24 giờ!", true);
+      return;
+    }
     var payload = {
       scope: state.scope,
       maNV: targetMaNV,
       ngay: ngay,
       ca: state.scope === "staff" ? "VP" : document.getElementById("cc-ca").value,
       leaveCode: leaveCode,
-      soGioCong: leaveCode && leaveCode !== "P" ? 0 : parseFloat(document.getElementById("cc-sogio").value),
+      soGioCong: soGioCong,
       duAn: document.getElementById("cc-duan").value.trim(),
       ghiChu: document.getElementById("cc-ghichu").value.trim(),
       pcCaDem: document.getElementById("cc-pc-cadem").checked,
@@ -267,9 +279,10 @@
   // TAB 2: ĐĂNG KÝ TĂNG CA
   // --------------------------------------------------------------------------
   window.updateEstimatedOT = function () {
+    var ngay = document.getElementById("tc-ngay").value;
     var s = document.getElementById("tc-tugio").value;
     var e = document.getElementById("tc-dengio").value;
-    var h = AppUtils.calcHours(s, e);
+    var h = AppUtils.calcHours(s, e, AppUtils.isSundayIso(ngay));
     document.getElementById("tc-est-hours").textContent = AppUtils.formatHours(h) + "h";
   };
 
@@ -282,6 +295,10 @@
 
     if (!ngay || !tuGio || !denGio) {
       showToast("Vui lòng nhập đầy đủ ngày và khung giờ tăng ca!", true);
+      return;
+    }
+    if (AppUtils.calcHours(tuGio, denGio, AppUtils.isSundayIso(ngay)) <= 0) {
+      showToast("Giờ kết thúc phải khác giờ bắt đầu!", true);
       return;
     }
     if (!noiDung) {
@@ -479,7 +496,7 @@
     } else {
       row[field] = val;
       if (field === "tuGio" || field === "denGio") {
-        var hrs = AppUtils.calcHours(row.tuGio, row.denGio);
+        var hrs = AppUtils.calcHours(row.tuGio, row.denGio, Boolean(row.isSunday));
         if (row.isSunday) { row.gioCN = hrs; row.gioThuong = 0; }
         else { row.gioThuong = hrs; row.gioCN = 0; }
         renderPersonalPreview();
@@ -500,6 +517,10 @@
   }
 
   window.inPhieuThucTe = function () {
+    if (!state.personalOTRows.length) {
+      showToast("Không có dữ liệu tăng ca để in!", true);
+      return;
+    }
     var month = document.getElementById("xuat-thang").value || AppUtils.currentMonthKey();
     var parts = month.split("-");
     var info = Object.assign({}, state.session, state.profile || {});
@@ -675,6 +696,10 @@
   };
 
   window.inDonGiaiTrinh = function () {
+    if (!state.gtRows.length) {
+      showToast("Chưa có danh sách nhân sự để in đơn giải trình!", true);
+      return;
+    }
     var month = document.getElementById("gt-thang").value || AppUtils.currentMonthKey();
     var p = month.split("-");
     document.getElementById("pr-gt-header-date").textContent = document.getElementById("gt-ngay-header").value;
@@ -777,7 +802,7 @@
     } else {
       r[field] = val;
       if (field === "actFrom" || field === "actTo") {
-        r.totalHours = AppUtils.calcHours(r.actFrom, r.actTo);
+        r.totalHours = AppUtils.calcHours(r.actFrom, r.actTo, AppUtils.isSundayIso(r.ngayIso));
         renderAdminOTPreview();
         return;
       }
@@ -803,13 +828,17 @@
       showToast("Vui lòng nhập đầy đủ ngày, giờ và nội dung tăng ca!", true);
       return;
     }
+    if (AppUtils.calcHours(tuGio, denGio, AppUtils.isSundayIso(ngay)) <= 0) {
+      showToast("Giờ kết thúc phải khác giờ bắt đầu!", true);
+      return;
+    }
 
     btn.disabled = true;
     AppApi.call("submitOvertime", {
       scope: state.scope,
       maNV: maNV,
       ngay: ngay,
-      ca: document.getElementById("extra-ca").value,
+      ca: state.scope === "staff" ? "VP" : document.getElementById("extra-ca").value,
       tuGio: tuGio,
       denGio: denGio,
       noiDung: noiDung,
@@ -831,6 +860,10 @@
   };
 
   window.inPhieuAdminThucTe = function () {
+    if (!state.adminOTRows.length) {
+      showToast("Không có danh sách tăng ca để in!", true);
+      return;
+    }
     var ngay = document.getElementById("adm-phieu-ngay").value || AppUtils.todayIso();
     document.getElementById("pr2-group").textContent = document.getElementById("adm-group").value;
     document.getElementById("pr2-section").textContent = document.getElementById("adm-section").value;

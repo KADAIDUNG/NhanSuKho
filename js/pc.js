@@ -109,6 +109,32 @@
 
     state.formXnc = [{ ngay: today, gioVao: "07:30", gioRa: "16:30", lyDo: "Quên quẹt vân tay", bangChung: "Xác nhận Tổ trưởng" }];
     renderPCXncTable();
+
+    // Event delegation for dynamic action buttons and pickers (prevents XSS & scroll reset)
+    var hrBody = document.getElementById("hr-body");
+    if (hrBody) {
+      hrBody.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-emp-code]");
+        if (btn) window.openEmployeeDetail(btn.getAttribute("data-emp-code"));
+      });
+    }
+    var ovBody = document.getElementById("overview-table-body");
+    if (ovBody) {
+      ovBody.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-ov-code]");
+        if (btn) window.openOverviewDetail(btn.getAttribute("data-ov-code"));
+      });
+    }
+    ["bulk-emp-list", "ot-emp-list"].forEach(function (listId) {
+      var listEl = document.getElementById(listId);
+      if (listEl) {
+        listEl.addEventListener("change", function (ev) {
+          var cb = ev.target.closest("input[type='checkbox'][data-pick-code]");
+          if (!cb) return;
+          window.onTogglePicker(cb.getAttribute("data-pick-prefix"), cb.getAttribute("data-pick-code"), cb.checked);
+        });
+      }
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -199,8 +225,9 @@
 
     var nowStr = new Date().toLocaleTimeString("vi-VN");
     var suffix = (meta && meta.fromCache) ? " (từ bộ nhớ đệm — đang cập nhật ngầm…)" : (" lúc " + nowStr);
+    var unitLabel = state.scope === "staff" ? "nhân viên" : "công nhân";
     document.getElementById("last-sync").textContent = "Đồng bộ" + suffix;
-    document.getElementById("sync-detail").textContent = "Đã tải " + state.workers.length + " công nhân & " + state.logs.length + " lượt" + suffix;
+    document.getElementById("sync-detail").textContent = "Đã tải " + state.workers.length + " " + unitLabel + " & " + state.logs.length + " lượt" + suffix;
   }
 
   function applyMatrixPayload(data) {
@@ -226,6 +253,13 @@
   window.switchScope = function (newScope) {
     state.scope = (newScope === "staff") ? "staff" : "worker";
     state.monthData = null;
+    state.formOT15 = [];
+    state.formGt = [];
+    state.formCn = [];
+    ["hr-department", "overview-dept", "matrix-dept"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
     var isStaff = state.scope === "staff";
     var wBtn = document.getElementById("scope-btn-worker");
     var sBtn = document.getElementById("scope-btn-staff");
@@ -414,7 +448,8 @@
     var st = document.getElementById("hr-status").value;
 
     state.filteredHR = state.workers.filter(function (w) {
-      if (dept && w.xuongPhong !== dept) return false;
+      var wDept = w.xuongPhong || w.toNhom || "PHÒNG KHO";
+      if (dept && wDept !== dept) return false;
       var isOff = String(w.trangThai || "").toLowerCase().indexOf("nghỉ") !== -1;
       if (st === "active" && isOff) return false;
       if (st === "off" && !isOff) return false;
@@ -450,7 +485,7 @@
           "<td>" + AppUtils.escHtml(w.toNhom) + "</td>" +
           "<td>" + AppUtils.escHtml(w.viTri) + "</td>" +
           '<td><span class="badge ' + (isOff ? "off" : "") + '">' + AppUtils.escHtml(w.trangThai || "Đang làm việc") + "</span></td>" +
-          '<td><button class="btn" style="min-height:32px;padding:4px 10px;" onclick="openEmployeeDetail(\'' + AppUtils.escHtml(w.maNV) + '\')">Chi tiết</button></td>' +
+          '<td><button class="btn" style="min-height:32px;padding:4px 10px;" data-emp-code="' + AppUtils.escHtml(w.maNV) + '">Chi tiết</button></td>' +
         "</tr>"
       );
     }).join("");
@@ -512,8 +547,8 @@
     var cfg = table === "dashboard" ? state.logSort : state.hrSort;
     if (cfg.col === col) cfg.dir *= -1;
     else { cfg.col = col; cfg.dir = 1; }
-    if (table === "dashboard") { sortArray(state.filteredLogs, cfg); renderLogsTable(); }
-    else { sortArray(state.filteredHR, cfg); renderHRTable(); }
+    if (table === "dashboard") { state.logPage = 1; sortArray(state.filteredLogs, cfg); renderLogsTable(); }
+    else { state.hrPage = 1; sortArray(state.filteredHR, cfg); renderHRTable(); }
   };
 
   window.resetFilters = function (section) {
@@ -569,7 +604,8 @@
     var otf = document.getElementById(otFilterId).value;
 
     return state.monthData.employees.filter(function (e) {
-      if (dept && e.xuongPhong !== dept) return false;
+      var eDept = e.xuongPhong || e.toNhom || "PHÒNG KHO";
+      if (dept && eDept !== dept) return false;
       if (otf === "has-ot" && e.tongGioTC <= 0) return false;
       if (otf === "ge-40" && e.tongGioTC < 40) return false;
       if (otf === "no-ot" && e.tongGioTC > 0) return false;
@@ -602,7 +638,7 @@
           '<td style="text-align:center">' + AppUtils.formatHours(e.tongTCCN) + "h</td>" +
           '<td style="text-align:center"><span class="' + otCls + '">' + AppUtils.formatHours(e.tongGioTC) + "h</span></td>" +
           '<td style="text-align:center">' + (e.congCom || 0) + "</td>" +
-          '<td style="text-align:center"><button class="btn" style="min-height:30px;padding:3px 10px;" onclick="openOverviewDetail(\'' + AppUtils.escHtml(e.maNV) + '\')">Chi tiết</button></td>' +
+          '<td style="text-align:center"><button class="btn" style="min-height:30px;padding:3px 10px;" data-ov-code="' + AppUtils.escHtml(e.maNV) + '">Chi tiết</button></td>' +
         "</tr>"
       );
     }).join("");
@@ -722,12 +758,21 @@
       var checked = selectedMap[w.maNV] ? "checked" : "";
       return (
         '<label class="emp-pick-row">' +
-          '<input type="checkbox" ' + checked + ' onchange="onTogglePicker(\'' + prefix + "','" + AppUtils.escHtml(w.maNV) + '\',this.checked)">' +
+          '<input type="checkbox" ' + checked + ' data-pick-prefix="' + AppUtils.escHtml(prefix) + '" data-pick-code="' + AppUtils.escHtml(w.maNV) + '">' +
           '<div><b>' + AppUtils.escHtml(w.maNV + " — " + w.hoTen) + '</b><div class="sub" style="margin:0">' + AppUtils.escHtml((w.toNhom || w.xuongPhong) + " • " + w.viTri) + "</div></div>" +
         "</label>"
       );
     }).join("") || '<div class="empty">Không có công nhân phù hợp.</div>';
 
+    updatePickerMeta(countId, selectAllId, searchVal, selectedMap);
+  }
+
+  function updatePickerMeta(countId, selectAllId, searchVal, selectedMap) {
+    var q = String(searchVal || "").toLowerCase().trim();
+    var filtered = state.workers.filter(function (w) {
+      if (!q) return true;
+      return (w.maNV + " " + w.hoTen + " " + w.toNhom + " " + w.xuongPhong).toLowerCase().indexOf(q) !== -1;
+    });
     var count = Object.keys(selectedMap).filter(function (k) { return selectedMap[k]; }).length;
     document.getElementById(countId).textContent = "Đã chọn: " + count;
     document.getElementById(selectAllId).checked = filtered.length > 0 && filtered.every(function (w) { return selectedMap[w.maNV]; });
@@ -736,8 +781,11 @@
   window.onTogglePicker = function (prefix, maNV, checked) {
     var map = prefix === "cc" ? state.selectedBulkCC : state.selectedBulkOT;
     map[maNV] = checked;
-    if (prefix === "cc") window.filterBulkEmp();
-    else window.filterBulkOTEmp();
+    if (prefix === "cc") {
+      updatePickerMeta("bulk-count", "bulk-select-all", document.getElementById("bulk-search").value, map);
+    } else {
+      updatePickerMeta("ot-bulk-count", "ot-select-all", document.getElementById("ot-bulk-search").value, map);
+    }
   };
 
   window.openBulkCCModal = function () {
@@ -769,18 +817,28 @@
       return;
     }
 
+    var leaveCode = document.getElementById("bulk-cc-leave").value;
+    var effectiveLeave = state.scope === "staff" ? (leaveCode || "PP") : leaveCode;
+    var rawHours = parseFloat(document.getElementById("bulk-cc-hours").value);
+    var soGioCong = (state.scope === "staff" || (effectiveLeave && effectiveLeave !== "P"))
+      ? 0
+      : (Number.isFinite(rawHours) ? rawHours : 8);
+    if (soGioCong < 0 || soGioCong > 24) {
+      toast("Số giờ công phải nằm trong khoảng 0 – 24 giờ!");
+      return;
+    }
+
     var btn = document.getElementById("btn-submit-bulk-cc");
     btn.disabled = true;
     btn.textContent = "Đang lưu...";
 
-    var leaveCode = document.getElementById("bulk-cc-leave").value;
     AppApi.call("submitAttendance", {
       scope: state.scope,
       maNVs: maNVs,
       ngay: ngay,
       ca: state.scope === "staff" ? "VP" : document.getElementById("bulk-cc-ca").value,
-      leaveCode: state.scope === "staff" ? (leaveCode || "PP") : leaveCode,
-      soGioCong: leaveCode && leaveCode !== "P" ? 0 : parseFloat(document.getElementById("bulk-cc-hours").value)
+      leaveCode: effectiveLeave,
+      soGioCong: soGioCong
     })
       .then(function (res) {
         document.getElementById("bulk-cc-dialog").close();
@@ -826,6 +884,10 @@
 
     if (!ngay || !tuGio || !denGio || !noiDung || !maNVs.length) {
       toast("Vui lòng nhập đủ ngày, giờ, nội dung và chọn công nhân!");
+      return;
+    }
+    if (AppUtils.calcHours(tuGio, denGio, AppUtils.isSundayIso(ngay)) <= 0) {
+      toast("Giờ kết thúc phải khác giờ bắt đầu!");
       return;
     }
 
@@ -884,9 +946,16 @@
     ["pc-print-ot15", "pc-print-xnc", "pc-print-giaitrinh", "pc-print-canhan"].forEach(function (id) {
       document.getElementById(id).classList.toggle("active-pc-print", id === templateId);
     });
+    var cleaned = false;
+    var cleanup = function () {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove("printing-custom-form");
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
     setTimeout(function () {
       window.print();
-      setTimeout(function () { document.body.classList.remove("printing-custom-form"); }, 300);
+      setTimeout(cleanup, 1000);
     }, 150);
   }
 
@@ -899,7 +968,7 @@
       .then(function (data) {
         state.formOT15 = data.rows || [];
         renderPCOT15Table();
-        toast("Đã tải " + state.formOT15.length + " công nhân tăng ca ngày " + data.ngay);
+        toast("Đã tải " + state.formOT15.length + " nhân sự tăng ca (Công nhân + Văn phòng) ngày " + data.ngay);
       })
       .catch(function (err) { toast("Lỗi: " + err.message); })
       .finally(function () { btn.disabled = false; });
@@ -941,7 +1010,7 @@
     else {
       r[field] = val;
       if (field === "actFrom" || field === "actTo") {
-        r.totalHours = AppUtils.calcHours(r.actFrom, r.actTo);
+        r.totalHours = AppUtils.calcHours(r.actFrom, r.actTo, AppUtils.isSundayIso(r.ngayIso));
         renderPCOT15Table();
       }
     }
@@ -953,6 +1022,10 @@
   };
 
   window.printAdminOTSheet = function () {
+    if (!state.formOT15.length) {
+      toast("Chưa có dữ liệu tăng ca để in! Hãy bấm Kéo dữ liệu trước.");
+      return;
+    }
     var ngay = document.getElementById("pc-ot-date").value || AppUtils.todayIso();
     document.getElementById("pc-pr-group").textContent = document.getElementById("pc-ot-group").value;
     document.getElementById("pc-pr-section").textContent = document.getElementById("pc-ot-section").value;
@@ -1079,7 +1152,7 @@
           '<td><input value="' + AppUtils.escHtml(r.lyDo) + '" oninput="editPCGt(' + idx + ',\'lyDo\',this.value)" style="min-width:190px"></td>' +
           '<td><input type="number" step="0.5" value="' + r.gioThuong + '" oninput="editPCGt(' + idx + ',\'gioThuong\',this.value)" style="width:72px"></td>' +
           '<td><input type="number" step="0.5" value="' + r.gioCN + '" oninput="editPCGt(' + idx + ',\'gioCN\',this.value)" style="width:72px"></td>' +
-          "<td><b>" + AppUtils.formatHours(tong) + "</b></td>" +
+          '<td><b id="pc-gt-total-' + idx + '">' + AppUtils.formatHours(tong) + "</b></td>" +
           '<td><button class="btn" style="min-height:30px;padding:2px 8px;" onclick="removePCGt(' + idx + ')">×</button></td>' +
         "</tr>"
       );
@@ -1093,11 +1166,21 @@
   window.editPCGt = function (idx, f, v) {
     if (!state.formGt[idx]) return;
     state.formGt[idx][f] = (f === "gioThuong" || f === "gioCN") ? (parseFloat(v) || 0) : v;
-    if (f === "gioThuong" || f === "gioCN") renderPCGtTable();
+    if (f === "gioThuong" || f === "gioCN") {
+      var r = state.formGt[idx];
+      var tong = AppUtils.round2((parseFloat(r.gioThuong) || 0) + (parseFloat(r.gioCN) || 0));
+      r.tongGio = tong;
+      var totalEl = document.getElementById("pc-gt-total-" + idx);
+      if (totalEl) totalEl.textContent = AppUtils.formatHours(tong);
+    }
   };
   window.removePCGt = function (idx) { state.formGt.splice(idx, 1); renderPCGtTable(); };
 
   window.printPCDonGiaiTrinh = function () {
+    if (!state.formGt.length) {
+      toast("Chưa có danh sách nhân sự trong đơn giải trình để in!");
+      return;
+    }
     var m = document.getElementById("pc-gt-month").value || state.currentMonth;
     var p = m.split("-");
     document.getElementById("pc-pr-gt-header-date").textContent = document.getElementById("pc-gt-header-date").value;
@@ -1182,7 +1265,7 @@
     else {
       r[f] = v;
       if (f === "tuGio" || f === "denGio") {
-        var h = AppUtils.calcHours(r.tuGio, r.denGio);
+        var h = AppUtils.calcHours(r.tuGio, r.denGio, Boolean(r.isSunday));
         if (r.isSunday) { r.gioCN = h; r.gioThuong = 0; }
         else { r.gioThuong = h; r.gioCN = 0; }
         renderPCCnTable();
@@ -1193,6 +1276,14 @@
   window.printPCCaNhanSheet = function () {
     var empRaw = document.getElementById("pc-cn-emp").value.trim();
     var code = empRaw.split("-")[0].trim();
+    if (!code) {
+      toast("Vui lòng chọn hoặc nhập mã nhân sự trước khi in!");
+      return;
+    }
+    if (!state.formCn.length) {
+      toast("Chưa có dữ liệu tăng ca cá nhân để in! Hãy bấm Kéo dữ liệu trước.");
+      return;
+    }
     var w = findWorkerByPick(empRaw) || { maNV: code, hoTen: empRaw };
     var month = document.getElementById("pc-cn-month").value || state.currentMonth;
     var p = month.split("-");
